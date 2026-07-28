@@ -4,7 +4,7 @@
 Aggregates every known buyer into one row: which works, how many, total spend.
 Output is a STARTING point — contact details etc. are then maintained by hand.
 
-Writes: 05 Strategie/Verkauf/Kundenliste.csv   (only if it doesn't exist yet,
+Writes: 05_Strategie/Verkauf/Kundenliste.csv   (only if it doesn't exist yet,
         so hand edits are never overwritten; use --force to rebuild)
 """
 
@@ -16,9 +16,9 @@ import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MASTER = ROOT.parent / "05 Strategie" / "Inventar" / "Mauckert_Inventar_master.csv"
+MASTER = ROOT.parent / "05_Strategie" / "Inventar" / "Mauckert_Inventar_master.csv"
 WV = ROOT / "data" / "werkverzeichnis.json"
-OUT = ROOT.parent / "05 Strategie" / "Verkauf" / "Kundenliste.csv"
+OUT = ROOT.parent / "05_Strategie" / "Verkauf" / "Kundenliste.csv"
 
 HEADERS = [
     "Name", "Typ", "Kontakt", "Quelle", "Gekaufte Werke", "Anzahl",

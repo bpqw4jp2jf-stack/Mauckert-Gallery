@@ -2,7 +2,7 @@
 """Copy each work's website image into a human-named library for the inventory.
 
 Source : website/public/images/artworks/<slug>__N.<ext>  (the live site images)
-Target : ../05 Strategie/Inventar/Bilder/<Titel> - <MG-Nr>.<ext>
+Target : ../05_Strategie/Inventar/Bilder/<Titel> - <MG-Nr>.<ext>
 
 Non-destructive: the website's own slug-named files are left untouched. The MG
 number is the row order of data/artworks_enriched.json, identical to the order
@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ENRICHED = ROOT / "data" / "artworks_enriched.json"
 PUBLIC = ROOT / "public"
-OUT_DIR = ROOT.parent / "05 Strategie" / "Inventar" / "Bilder"
+OUT_DIR = ROOT.parent / "05_Strategie" / "Inventar" / "Bilder"
 
 # characters not allowed / awkward in filenames
 BAD = re.compile(r'[\\/:*?"<>|]+')

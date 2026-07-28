@@ -8,7 +8,7 @@ Usage:
 
 Does, for each row:
   - copies the photo ('<Titel> - <MG-Nr>.<ext>') into public/images/artworks/<slug>__0.<ext>
-    and into '05 Strategie/Inventar/Bilder/'
+    and into '05_Strategie/Inventar/Bilder/'
   - appends a new artwork to data/artworks.json  (what the website renders)
   - appends a row to the master inventory (xlsx + csv)
 Backs up artworks.json and the master before writing. Skips rows whose Nr/slug
@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / "data" / "artworks.json"
 CATS = ROOT / "data" / "categories.json"
 PUB = ROOT / "public" / "images" / "artworks"
-INV_DIR = ROOT.parent / "05 Strategie" / "Inventar"
+INV_DIR = ROOT.parent / "05_Strategie" / "Inventar"
 MASTER_X = INV_DIR / "Mauckert_Inventar_master.xlsx"
 MASTER_C = INV_DIR / "Mauckert_Inventar_master.csv"
 BILDER = INV_DIR / "Bilder"

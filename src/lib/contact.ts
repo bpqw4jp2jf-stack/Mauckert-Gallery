@@ -23,6 +23,7 @@ Damit Sie uns gut beraten können, ein paar Eckdaten (gern ergänzen oder weglas
 · Etwa wie viele Werke / welche Wandflächen:
 · Stil oder Motive, die zu uns passen:
 · Zeitlicher Rahmen:
+· Interesse an: Probehängung / Miete / Kauf / Serie fürs Haus
 
 Über ein persönliches Gespräch freuen wir uns.
 

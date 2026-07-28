@@ -551,6 +551,14 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
 }
 .b2b .btn { background: var(--navy); color: var(--cream); border-color: var(--navy); }
 .b2b .btn:hover { background: var(--clay); color: var(--cream); border-color: var(--clay); }
+/* Zweitoption auf hellem Grund: Umriss statt Fläche */
+.b2b .btn.btn-ghost {
+  background: transparent;
+  color: var(--navy);
+  border-color: rgba(18, 25, 32, 0.35);
+}
+.b2b .btn.btn-ghost:hover { background: var(--navy); color: var(--cream); border-color: var(--navy); }
+.b2b-cta { display: flex; flex-wrap: wrap; gap: 0.85rem; justify-content: center; }
 
 /* ---------- Technique cards (Home) ---------- */
 .techniques { padding: 5rem 0 1rem; }

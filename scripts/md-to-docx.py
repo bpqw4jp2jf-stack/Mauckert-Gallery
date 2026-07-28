@@ -6,7 +6,7 @@ lists, blockquotes, code fences, horizontal rules and inline **bold**/*italic*/
 `code`/[links]. Brand-ish styling: navy serif headings, clean body.
 
 Usage:
-  python3 scripts/md-to-docx.py                 # all *.md under "05 Strategie"
+  python3 scripts/md-to-docx.py                 # all *.md under "05_Strategie"
   python3 scripts/md-to-docx.py path/to/file.md ...   # specific files
 
 Each .docx is written next to its .md.
@@ -21,7 +21,7 @@ from docx.shared import Pt, RGBColor, Inches
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 
 ROOT = Path(__file__).resolve().parents[1]
-STRAT = ROOT.parent / "05 Strategie"
+STRAT = ROOT.parent / "05_Strategie"
 
 NAVY = RGBColor(0x12, 0x19, 0x20)
 CLAY = RGBColor(0xB9, 0x82, 0x72)

@@ -1,0 +1,518 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { businessInquiryMailto } from "../lib/contact";
+
+// Preise erst öffentlich zeigen, wenn die Umsatzsteuerfrage geklärt ist
+// (siehe 05_Strategie/B2B/01_Kunst_als_Service.md, Abschnitt 7.2).
+// Auf false setzen = Pakete werden ohne Zahlen ausgespielt, „auf Anfrage".
+const SHOW_PRICES = true;
+
+const referenzen = [
+  { name: "AMF Capital AG", ort: "Frankfurt" },
+  { name: "Lume Boutique Hotel", ort: "Frankfurt" },
+  { name: "Weingut Kruger Rumpf", ort: "Münster-Sarmsheim" },
+  { name: "Gemeinde Waldalgesheim", ort: "Waldalgesheim" },
+];
+
+const gruende = [
+  {
+    titel: "Ein Raum, den man wiedererkennt",
+    text: "Ein Druck aus dem Katalog hängt in tausend anderen Häusern. Ein Original hängt nur bei Ihnen – mit Pinselstrich, Papierstruktur und einer Geschichte, die man erzählen kann.",
+  },
+  {
+    titel: "Heimat, die Ihre Gäste kennen",
+    text: "Der Rhein, die Burgen, die Weinberge, das Licht über dem Tal. Wer aus der Region kommt, erkennt den Ort. Wer zu Besuch ist, nimmt ihn mit.",
+  },
+  {
+    titel: "Ein Gesprächsanlass an der Wand",
+    text: "Kunst nimmt Anspannung aus einem Raum – im Empfang, im Wartezimmer, im Besprechungsraum. Und sie eröffnet Gespräche, die sonst nicht stattfinden.",
+  },
+];
+
+const schritte = [
+  {
+    titel: "Wir schauen uns Ihre Räume an",
+    text: "Ein halbstündiger Termin bei Ihnen: Wandflächen, Licht, Farben, Blickachsen. Danach schlage ich Ihnen eine Auswahl vor – passend zum Haus, nicht aus dem Regal.",
+  },
+  {
+    titel: "Vier Wochen kostenlos zur Probe",
+    text: "Ich bringe die Werke vorbei und hänge sie auf. Vier Wochen lang leben Sie damit. Kein Vertrag, keine Kosten, keine Verpflichtung.",
+  },
+  {
+    titel: "Gefällt es, bleibt es",
+    text: "Dann vereinbaren wir eine monatliche Miete – in aller Regel als Betriebsausgabe absetzbar. Oder Sie kaufen die Werke direkt.",
+  },
+  {
+    titel: "Neue Wände, wenn Sie mögen",
+    text: "Ein- bis zweimal im Jahr tausche ich die Werke gegen andere. Dieselbe Wand, ein neuer Eindruck.",
+  },
+];
+
+const pakete = [
+  {
+    name: "Wand",
+    werke: "3 – 5 Werke",
+    preis: "75 €",
+    einrichtung: "90 € einmalig",
+    zeilen: ["Beratung vor Ort", "Werkwechsel auf Wunsch", "Werkschilder inklusive"],
+    hervorgehoben: false,
+  },
+  {
+    name: "Raum",
+    werke: "6 – 12 Werke",
+    preis: "180 €",
+    einrichtung: "150 € einmalig",
+    zeilen: ["Beratung vor Ort", "1 × Werkwechsel im Jahr", "Werkschilder inklusive"],
+    hervorgehoben: true,
+  },
+  {
+    name: "Haus",
+    werke: "13 – 25 Werke",
+    preis: "375 €",
+    einrichtung: "250 € einmalig",
+    zeilen: ["Wandkonzept für das ganze Haus", "2 × Werkwechsel im Jahr", "1 × Vernissage im Haus"],
+    hervorgehoben: false,
+  },
+];
+
+const wege = [
+  {
+    titel: "Kaufen",
+    text: "Sie wissen schon, was Sie möchten? Jedes Werk in der Galerie ist einzeln erhältlich – mit Echtheitszertifikat.",
+    link: { href: "/galerie", label: "Zur Galerie" },
+  },
+  {
+    titel: "Eine Serie für Ihr Haus",
+    text: "Ich male Ihr Haus, Ihre Weinberge, Ihren Blick auf den Rhein. Eine Serie, die es nur bei Ihnen gibt – für Hotels, Weingüter und Häuser mit eigener Geschichte.",
+  },
+  {
+    titel: "Ein Original als Firmengeschenk",
+    text: "Statt der zwölften Flasche Wein: ein kleines gerahmtes Original mit Zertifikat für Ihre wichtigsten Kunden. Ab etwa zehn Stück plane ich das gern mit Ihnen – für Weihnachten idealerweise ab September.",
+  },
+];
+
+const faq = [
+  {
+    frage: "Was passiert, wenn ein Werk beschädigt wird?",
+    antwort:
+      "Die Werke bleiben mein Eigentum und werden über Ihre Betriebsversicherung mitversichert – das ist meist mit einer kurzen Nachmeldung erledigt und kostet Sie in der Regel nichts. Bei der Übergabe halten wir den Zustand jedes Werks gemeinsam fest.",
+  },
+  {
+    frage: "Müssen wir bohren?",
+    antwort:
+      "An vorhandenen Haken oder Schienen hänge ich ohne Eingriff. Wo nichts vorhanden ist, spreche ich vorher mit Ihnen ab, was für Ihre Wand richtig ist.",
+  },
+  {
+    frage: "Können Mitarbeitende oder Gäste ein Werk kaufen?",
+    antwort:
+      "Ja, gern. Neben jedem Werk hängt ein Schild mit QR-Code, der direkt auf die Werkseite führt. Sie als Mieter haben immer das erste Zugriffsrecht.",
+  },
+  {
+    frage: "Wie schnell geht das?",
+    antwort:
+      "Vom ersten Anruf bis zu den Werken an der Wand vergehen meist zwei bis drei Wochen.",
+  },
+  {
+    frage: "Wie weit fahren Sie?",
+    antwort:
+      "Mein Atelier ist in Weiler bei Bingen. Bingen, Mainz, Bad Kreuznach, den Rheingau und Frankfurt fahre ich regelmäßig. Weiter weg? Fragen Sie einfach.",
+  },
+];
+
+const serviceLd = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: "Kunst auf Zeit – Originale für Unternehmen und Gastgewerbe",
+  serviceType: "Kunstvermietung und Kunstverkauf an Unternehmen",
+  description:
+    "Originale von Ute Mauckert für Büros, Hotels, Kanzleien, Praxen und Weingüter: vier Wochen kostenlos zur Probe, danach monatlich mieten mit Kaufoption oder direkt kaufen. Inklusive Auswahl vor Ort, Rahmung, Hängung und Werkschildern.",
+  provider: { "@type": "Person", name: "Ute Mauckert" },
+  areaServed: ["Bingen am Rhein", "Mainz", "Bad Kreuznach", "Rheingau", "Frankfurt am Main"],
+  audience: { "@type": "BusinessAudience", audienceType: "Unternehmen und Gastgewerbe" },
+};
+---
+<BaseLayout
+  title="Kunst für Unternehmen & Gastgewerbe – Mauckert Gallery"
+  description="Originale von Ute Mauckert für Büros, Hotels, Kanzleien und Weingüter. Vier Wochen kostenlos zur Probe, danach mieten mit Kaufoption oder direkt kaufen. Rheintal-Motive aus dem Atelier in Weiler bei Bingen."
+  jsonLd={serviceLd}
+>
+  <section class="container">
+    <div class="hero u-hero">
+      <p class="eyebrow">Für Unternehmen &amp; Gastgewerbe</p>
+      <h1>Kunst, die Räume veredelt</h1>
+      <p class="u-lede">
+        Wände sagen etwas über ein Haus, bevor das erste Wort gefallen ist. Ich male
+        Originale mit echter Handschrift und Rheintal-Bezug – und bringe sie zu Ihnen:
+        ausgesucht für Ihre Räume, gerahmt, gehängt, beschildert.
+      </p>
+      <div class="u-cta">
+        <a class="btn" href={businessInquiryMailto}>Probehängung anfragen</a>
+        <a class="btn btn-ghost" href="tel:+491726128239">0172 6128239</a>
+      </div>
+    </div>
+
+    <div class="u-refs">
+      <p class="u-refs-label">Bereits ausgewählt von</p>
+      <ul class="u-refs-list">
+        {referenzen.map((r) => (
+          <li><span class="u-ref-name">{r.name}</span><span class="u-ref-ort">{r.ort}</span></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section-light">
+    <div class="container">
+      <h2 class="u-h2">Drei Gründe, die bleiben</h2>
+      <div class="u-cards">
+        {gruende.map((g) => (
+          <div class="u-card">
+            <h3>{g.titel}</h3>
+            <p>{g.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="u-steps-section">
+    <div class="container">
+      <p class="eyebrow">Kunst auf Zeit</p>
+      <h2 class="u-h2">Erst ansehen. Dann entscheiden.</h2>
+      <ol class="u-steps">
+        {schritte.map((s, i) => (
+          <li>
+            <span class="u-step-no">{i + 1}</span>
+            <div>
+              <h3>{s.titel}</h3>
+              <p>{s.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="u-steps-note">
+        Gefällt es nicht, hole ich alles wieder ab – ohne Diskussion. Das gehört dazu.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-light">
+    <div class="container">
+      <h2 class="u-h2">Was es kostet</h2>
+      <p class="u-sub">
+        {SHOW_PRICES
+          ? "Die Miete richtet sich nach dem Wert der hängenden Werke. Mindestlaufzeit sechs Monate, danach monatlich kündbar."
+          : "Die Miete richtet sich nach dem Wert der hängenden Werke. Mindestlaufzeit sechs Monate, danach monatlich kündbar. Ihr Angebot bekommen Sie nach dem Termin vor Ort."}
+      </p>
+
+      <div class="u-pakete">
+        {pakete.map((p) => (
+          <div class={p.hervorgehoben ? "u-paket is-featured" : "u-paket"}>
+            <h3>{p.name}</h3>
+            <p class="u-paket-werke">{p.werke}</p>
+            {SHOW_PRICES ? (
+              <>
+                <p class="u-paket-preis"><strong>{p.preis}</strong><span> / Monat</span></p>
+                <p class="u-paket-einrichtung">Einrichtung {p.einrichtung}</p>
+              </>
+            ) : (
+              <p class="u-paket-preis"><strong>auf Anfrage</strong></p>
+            )}
+            <ul>
+              {p.zeilen.map((z) => <li>{z}</li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      <p class="u-inklusive">
+        <strong>Immer enthalten:</strong> Auswahl für Ihre Räume, Rahmung, Lieferung und
+        Hängung, Werkschilder mit QR-Code zur Werkseite, Kaufoption jederzeit.
+        Größere Häuser hänge ich nach Absprache – sprechen Sie mich an.
+        {SHOW_PRICES && <><br />Alle Preise netto, zzgl. gesetzlicher Umsatzsteuer.</>}
+      </p>
+
+      <aside class="u-steuer">
+        <h3>Mieten statt kaufen – auch steuerlich</h3>
+        <p>
+          Angekaufte Kunst anerkannter Künstlerinnen und Künstler gilt als nicht
+          abnutzbares Wirtschaftsgut und lässt sich in der Regel nicht abschreiben.
+          Die Monatsmiete dagegen ist üblicherweise sofort als Betriebsausgabe
+          abzugsfähig. Ihre Steuerberatung bestätigt Ihnen das in zwei Minuten.
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="u-wege-section">
+    <div class="container">
+      <h2 class="u-h2">Drei weitere Wege</h2>
+      <div class="u-cards">
+        {wege.map((w) => (
+          <div class="u-card u-card-dark">
+            <h3>{w.titel}</h3>
+            <p>{w.text}</p>
+            {w.link && <a class="u-card-link" href={w.link.href}>{w.link.label} →</a>}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="container u-faq-section">
+    <h2 class="u-h2">Fragen, die häufig kommen</h2>
+    <div class="u-faq">
+      {faq.map((f) => (
+        <details>
+          <summary>{f.frage}</summary>
+          <p>{f.antwort}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section class="b2b">
+    <div class="container">
+      <h2>Sollen wir uns Ihre Wände einmal ansehen?</h2>
+      <p class="b2b-body">
+        Ein halbstündiger Termin, ein unverbindlicher Vorschlag, vier Wochen zur Probe.
+        Mehr ist es nicht.
+      </p>
+      <div class="u-cta">
+        <a class="btn" href={businessInquiryMailto}>Probehängung anfragen</a>
+        <a class="btn btn-ghost" href="tel:+491726128239">0172 6128239</a>
+      </div>
+      <p class="u-signature">
+        Ute Mauckert · Mauckert Gallery · Schillerstraße 26 · 55413 Weiler bei Bingen
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* ---------- Hero ---------- */
+  .u-hero { padding: 3.5rem 0 2rem; }
+  .u-lede {
+    max-width: 680px;
+    margin: 0 auto 2rem;
+    font-size: 1.12rem;
+    color: var(--muted);
+  }
+  .u-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    justify-content: center;
+  }
+
+  /* ---------- Referenzen ---------- */
+  .u-refs {
+    border-top: 1px solid var(--line);
+    margin: 3.5rem 0 4.5rem;
+    padding-top: 2rem;
+    text-align: center;
+  }
+  .u-refs-label {
+    color: var(--clay);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.72rem;
+    margin-bottom: 1.25rem;
+  }
+  .u-refs-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem 3rem;
+  }
+  .u-refs-list li { display: flex; flex-direction: column; gap: 0.15rem; }
+  .u-ref-name { font-family: var(--font-serif); font-size: 1.25rem; }
+  .u-ref-ort { font-size: 0.78rem; color: var(--muted); letter-spacing: 0.06em; }
+
+  /* ---------- Überschriften & Karten ---------- */
+  .u-h2 { text-align: center; margin-bottom: 0.75rem; }
+  .u-sub {
+    text-align: center;
+    max-width: 620px;
+    margin: 0 auto 3rem;
+    color: rgba(18, 25, 32, 0.7);
+  }
+  .u-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+  .u-card h3 { font-size: 1.35rem; margin-bottom: 0.5rem; }
+  .u-card p { margin: 0; }
+  .u-card-dark h3 { color: var(--cream); }
+  .u-card-dark p { color: var(--muted); }
+  .u-card-link {
+    display: inline-block;
+    margin-top: 0.85rem;
+    color: var(--clay);
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+  }
+  .u-card-link:hover { color: var(--cream); }
+
+  /* ---------- Ablauf ---------- */
+  .u-steps-section { padding: 5rem 0; }
+  .u-steps {
+    list-style: none;
+    counter-reset: none;
+    margin: 3rem auto 0;
+    padding: 0;
+    max-width: 760px;
+    display: grid;
+    gap: 2.25rem;
+  }
+  .u-steps li { display: flex; gap: 1.5rem; align-items: flex-start; }
+  .u-step-no {
+    flex: 0 0 auto;
+    width: 2.75rem;
+    height: 2.75rem;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    color: var(--clay);
+  }
+  .u-steps h3 { font-size: 1.3rem; margin-bottom: 0.35rem; }
+  .u-steps p { margin: 0; color: var(--muted); }
+  .u-steps-note {
+    max-width: 760px;
+    margin: 2.5rem auto 0;
+    padding-left: 4.25rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  /* ---------- Pakete ---------- */
+  .u-pakete {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .u-paket {
+    border: 1px solid rgba(18, 25, 32, 0.15);
+    background: #fff;
+    padding: 2rem 1.75rem;
+    text-align: center;
+  }
+  .u-paket.is-featured {
+    border-color: var(--clay);
+    border-width: 2px;
+  }
+  .u-paket h3 { font-size: 1.6rem; margin-bottom: 0.25rem; }
+  .u-paket-werke {
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(18, 25, 32, 0.55) !important;
+    margin-bottom: 1.5rem;
+  }
+  .u-paket-preis { margin-bottom: 0.25rem; }
+  .u-paket-preis strong {
+    font-family: var(--font-serif);
+    font-size: 2.4rem;
+    font-weight: 500;
+  }
+  .u-paket-preis span { color: rgba(18, 25, 32, 0.6); }
+  .u-paket-einrichtung {
+    font-size: 0.85rem;
+    color: rgba(18, 25, 32, 0.55) !important;
+    margin-bottom: 1.5rem;
+  }
+  .u-paket ul {
+    list-style: none;
+    margin: 0;
+    padding: 1.5rem 0 0;
+    border-top: 1px solid rgba(18, 25, 32, 0.1);
+    display: grid;
+    gap: 0.6rem;
+    font-size: 0.95rem;
+    text-align: left;
+  }
+  .u-paket li { padding-left: 1.25rem; position: relative; line-height: 1.5; }
+  .u-paket li::before {
+    content: "·";
+    position: absolute;
+    left: 0.35rem;
+    color: var(--clay);
+    font-weight: 700;
+  }
+  .u-inklusive {
+    max-width: 720px;
+    margin: 0 auto 3rem;
+    text-align: center;
+    font-size: 0.95rem;
+    color: rgba(18, 25, 32, 0.75) !important;
+  }
+
+  /* ---------- Steuer-Kasten ---------- */
+  .u-steuer {
+    max-width: 720px;
+    margin: 0 auto;
+    border-left: 3px solid var(--clay);
+    background: rgba(185, 130, 114, 0.07);
+    padding: 1.5rem 1.75rem;
+  }
+  .u-steuer h3 { font-size: 1.2rem; margin-bottom: 0.4rem; }
+  .u-steuer p { margin: 0; font-size: 0.97rem; }
+
+  /* ---------- Weitere Wege ---------- */
+  .u-wege-section { padding: 5rem 0; border-top: 1px solid var(--line); }
+
+  /* ---------- FAQ ---------- */
+  .u-faq-section { padding: 1rem 0 5rem; }
+  .u-faq { max-width: 760px; margin: 2.5rem auto 0; }
+  .u-faq details { border-bottom: 1px solid var(--line); }
+  .u-faq summary {
+    cursor: pointer;
+    padding: 1.15rem 0;
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+  .u-faq summary::-webkit-details-marker { display: none; }
+  .u-faq summary::after {
+    content: "+";
+    color: var(--clay);
+    font-size: 1.4rem;
+    line-height: 1;
+    flex: 0 0 auto;
+  }
+  .u-faq details[open] summary::after { content: "–"; }
+  .u-faq summary:hover { color: var(--clay); }
+  .u-faq details p {
+    margin: 0 0 1.35rem;
+    color: var(--muted);
+    max-width: 62ch;
+  }
+
+  /* ---------- Abschluss ---------- */
+  /* Ghost-Button auf Cream regelt global.css (.b2b .btn.btn-ghost) */
+  .b2b .u-cta { margin-bottom: 2rem; }
+  .u-signature {
+    font-size: 0.85rem;
+    color: rgba(18, 25, 32, 0.6) !important;
+    margin: 0;
+  }
+
+  @media (max-width: 640px) {
+    .u-steps li { gap: 1rem; }
+    .u-steps-note { padding-left: 0; }
+    .u-refs-list { gap: 1.25rem 2rem; }
+  }
+</style>

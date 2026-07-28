@@ -1,5 +1,18 @@
 #!/usr/bin/env python3
-"""Apply the Stufe-1 prices into the master inventory's "Preis (€)" column.
+"""ABGELÖST am 28.07.2026 → benutze `set-price-level.py`.
+
+Dieses Skript schrieb die Spalte „Stufe 1 (€)" aus Preisliste_neu.csv in den
+Master. Es rechnete gegen den *aktuellen* Preis statt gegen eine feste Baseline —
+dadurch stapelten sich Faktoren bei mehrfachen Läufen. `set-price-level.py` löst
+das mit `--baseline` und deckt beide Zweige ab (Index für Werke mit Maßen,
+Pauschalfaktor für die ohne).
+
+Bewusst nicht gelöscht, aber gesperrt: ein versehentlicher Lauf würde das
+Preisniveau still verfälschen.
+
+--- ursprüngliche Beschreibung ---
+
+Apply the Stufe-1 prices into the master inventory's "Preis (€)" column.
 
 - Backs up the current xlsx + csv first (timestamped, into Inventar/Backup/).
 - Reads Stufe-1 prices from Preisstrategie/Preisliste_neu.csv (Nr -> price).
@@ -18,14 +31,21 @@ from pathlib import Path
 import openpyxl
 
 ROOT = Path(__file__).resolve().parents[1]
-INV = ROOT.parent / "05 Strategie" / "Inventar"
+INV = ROOT.parent / "05_Strategie" / "Inventar"
 XLSX = INV / "Mauckert_Inventar_master.xlsx"
 CSV = INV / "Mauckert_Inventar_master.csv"
-PRICELIST = ROOT.parent / "05 Strategie" / "Preisstrategie" / "Preisliste_neu.csv"
+PRICELIST = ROOT.parent / "05_Strategie" / "Preisstrategie" / "Preisliste_neu.csv"
 BACKUP = INV / "Backup"
 
 
 def main():
+    raise SystemExit(
+        "Abgelöst. Benutze stattdessen:\n"
+        "    python3 scripts/set-price-level.py --help\n"
+        "Grund: Dieses Skript rechnete gegen den aktuellen Preis statt gegen eine "
+        "feste Baseline und stapelte dadurch Faktoren."
+    )
+
     # 1. backup
     BACKUP.mkdir(exist_ok=True)
     ts = datetime.now().strftime("%Y%m%d-%H%M%S")

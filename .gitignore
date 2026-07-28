@@ -7,6 +7,9 @@ dist/
 !.env.example
 *.log
 
+# Sicherungskopien, die sync-website-prices.py vor jedem Schreiben anlegt
+data/artworks.backup-*.json
+
 # wrangler files
 .wrangler
 .dev.vars*

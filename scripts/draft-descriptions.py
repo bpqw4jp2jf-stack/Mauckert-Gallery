@@ -5,10 +5,10 @@ Honest by design: only uses what's really known (title, technique, place hints,
 honoree for Hommagen). Every draft ends with a [Utes Notiz: …] placeholder where
 her real personal detail belongs. Varies phrasing deterministically per work.
 
-Reads : 05 Strategie/Inventar/Mauckert_Inventar_master.csv  (Nr, Titel, Slug, Kategorie, Maße)
+Reads : 05_Strategie/Inventar/Mauckert_Inventar_master.csv  (Nr, Titel, Slug, Kategorie, Maße)
         website/data/artworks.json                          (existing description, by slug)
-Writes: 05 Strategie/Texte/Entwuerfe_alle_Werke.md          (review/edit here)
-        05 Strategie/Texte/Entwuerfe_alle_Werke.csv          (slug, draft → for later import)
+Writes: 05_Strategie/Texte/Entwuerfe_alle_Werke.md          (review/edit here)
+        05_Strategie/Texte/Entwuerfe_alle_Werke.csv          (slug, draft → for later import)
 """
 
 import csv
@@ -18,10 +18,10 @@ import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MASTER = ROOT.parent / "05 Strategie" / "Inventar" / "Mauckert_Inventar_master.csv"
+MASTER = ROOT.parent / "05_Strategie" / "Inventar" / "Mauckert_Inventar_master.csv"
 ART = ROOT / "data" / "artworks.json"
-OUT_MD = ROOT.parent / "05 Strategie" / "Texte" / "Entwuerfe_alle_Werke.md"
-OUT_CSV = ROOT.parent / "05 Strategie" / "Texte" / "Entwuerfe_alle_Werke.csv"
+OUT_MD = ROOT.parent / "05_Strategie" / "Texte" / "Entwuerfe_alle_Werke.md"
+OUT_CSV = ROOT.parent / "05_Strategie" / "Texte" / "Entwuerfe_alle_Werke.csv"
 
 # --- known places (Rheintal & beyond); first match wins, longer first ---
 PLACES = [

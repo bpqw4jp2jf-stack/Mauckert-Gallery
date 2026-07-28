@@ -5,7 +5,7 @@ Spine = the 132 works on the website (data/artworks_enriched.json), because that
 is the most complete list. Each work is enriched with the official
 Werkverzeichnis (data/werkverzeichnis.json) where a title match exists.
 
-Outputs (into ../05 Strategie/Inventar/):
+Outputs (into ../05_Strategie/Inventar/):
   - Mauckert_Inventar_master.xlsx   formatted, the file Ute maintains by hand
   - Mauckert_Inventar_master.csv    same data, diff-friendly / re-importable
   - Datenluecken.md                 gap report: what is still missing per work
@@ -28,7 +28,7 @@ from openpyxl.worksheet.datavalidation import DataValidation
 ROOT = Path(__file__).resolve().parents[1]
 ENRICHED = ROOT / "data" / "artworks_enriched.json"
 WV = ROOT / "data" / "werkverzeichnis.json"
-OUT_DIR = ROOT.parent / "05 Strategie" / "Inventar"
+OUT_DIR = ROOT.parent / "05_Strategie" / "Inventar"
 XLSX = OUT_DIR / "Mauckert_Inventar_master.xlsx"
 CSV = OUT_DIR / "Mauckert_Inventar_master.csv"
 GAPS = OUT_DIR / "Datenluecken.md"

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Recommend new, higher prices per artwork using the linear-index method.
 
-Method (see 05 Strategie/Preisstrategie/00_Preisstrategie.md):
+Method (see 05_Strategie/Preisstrategie/00_Preisstrategie.md):
     Index price = (Höhe + Breite cm) × Index × Masterpiece-Faktor
 The index is the lever. Benchmark for NEW emerging artists (cm/EUR):
     paintings on canvas 14-18, works on paper 12-16.
@@ -12,9 +12,9 @@ the benchmark, so it stays defensible.
 
 Final price per stage = round_to_point( max(index_price, cost_floor) ), min 120.
 
-Reads : 05 Strategie/Inventar/Mauckert_Inventar_master.csv
-Writes: 05 Strategie/Preisstrategie/Preisliste_neu.csv  (per-work, both stages)
-        05 Strategie/Preisstrategie/Preisliste_neu.md   (summary)
+Reads : 05_Strategie/Inventar/Mauckert_Inventar_master.csv
+Writes: 05_Strategie/Preisstrategie/Preisliste_neu.csv  (per-work, both stages)
+        05_Strategie/Preisstrategie/Preisliste_neu.md   (summary)
 """
 
 import csv
@@ -22,15 +22,17 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MASTER = ROOT.parent / "05 Strategie" / "Inventar" / "Mauckert_Inventar_master.csv"
-OUT_DIR = ROOT.parent / "05 Strategie" / "Preisstrategie"
+MASTER = ROOT.parent / "05_Strategie" / "Inventar" / "Mauckert_Inventar_master.csv"
+OUT_DIR = ROOT.parent / "05_Strategie" / "Preisstrategie"
 OUT_CSV = OUT_DIR / "Preisliste_neu.csv"
 OUT_MD = OUT_DIR / "Preisliste_neu.md"
 
 # --- knobs -----------------------------------------------------------------
 # index by support and stage. Benchmark new-emerging: canvas 14-18, paper 12-16.
+# stage1 = das am 28.07.2026 gesetzte Niveau (siehe set-price-level.py, das die
+# Preise tatsächlich schreibt — dieses Skript erzeugt nur die Vorschauliste).
 INDEX = {
-    "stage1": {"canvas": 9, "paper": 8},
+    "stage1": {"canvas": 8, "paper": 7},
     "stage2": {"canvas": 14, "paper": 12},
 }
 MP_FACTOR = 1.15      # masterpiece (Hommage / Bargue) premium

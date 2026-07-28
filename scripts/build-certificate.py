@@ -10,7 +10,7 @@ Usage:
   python3 scripts/build-certificate.py MG-046 MG-093   # specific works
   python3 scripts/build-certificate.py --all      # every work in the inventory
 
-Output: 05 Strategie/Verkauf/Zertifikate/
+Output: 05_Strategie/Verkauf/Zertifikate/
   Zertifikat_Vorlage.html                  (blank, fill by hand / print generically)
   Zertifikat_<Nr>_<Titel>.html             (filled per work)
 """
@@ -24,10 +24,10 @@ import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MASTER = ROOT.parent / "05 Strategie" / "Inventar" / "Mauckert_Inventar_master.csv"
-BILDER = ROOT.parent / "05 Strategie" / "Inventar" / "Bilder"
+MASTER = ROOT.parent / "05_Strategie" / "Inventar" / "Mauckert_Inventar_master.csv"
+BILDER = ROOT.parent / "05_Strategie" / "Inventar" / "Bilder"
 LOGO = ROOT / "public" / "logo-mg.svg"
-OUT = ROOT.parent / "05 Strategie" / "Verkauf" / "Zertifikate"
+OUT = ROOT.parent / "05_Strategie" / "Verkauf" / "Zertifikate"
 
 NAVY, CREAM, CLAY, STONE = "#121920", "#FCF9E4", "#B98272", "#C7BFA8"
 
