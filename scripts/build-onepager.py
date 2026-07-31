@@ -34,7 +34,6 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 MASTER = ROOT.parent / "05_Strategie" / "Inventar" / "Mauckert_Inventar_master.csv"
 PUBLIC = ROOT / "public"
-LOGO = PUBLIC / "logo-mg.svg"
 FONTS = ROOT / "node_modules" / "@fontsource"
 OUT = ROOT.parent / "05_Strategie" / "B2B" / "Onepager_Kunst_auf_Zeit.html"
 
@@ -70,11 +69,6 @@ PAKETE = [
     ("Raum", "6 – 12 Werke", "180 €", "150 €", "1 × im Jahr"),
     ("Haus", "13 – 25 Werke", "375 €", "250 €", "2 × im Jahr"),
 ]
-
-
-def logo_svg():
-    svg = LOGO.read_text(encoding="utf-8")
-    return re.sub(r"<\?xml.*?\?>", "", svg, flags=re.S).strip()
 
 
 def font_face(family, path, weight):
@@ -159,9 +153,14 @@ h1, h2, .serif {{ font-family: 'Cormorant Garamond', Georgia, serif; font-weight
 
 .head {{ display: flex; align-items: center; gap: 5mm; border-bottom: 0.4mm solid {STONE};
          padding-bottom: 4mm; }}
-.head svg {{ width: 13mm; height: 13mm; color: {NAVY}; }}
-.head .wordmark {{ font-family: 'Cormorant Garamond', Georgia, serif; font-size: 15pt;
-                   letter-spacing: .04em; }}
+/* Zweizeilige Wortmarke, gleiche Sperrung wie auf der Website. */
+.head .wordmark {{ display: flex; flex-direction: column; line-height: 1;
+                   font-family: 'Cormorant Garamond', Georgia, serif; color: {NAVY}; }}
+.head .wordmark b {{ font-size: 18pt; font-weight: 500; letter-spacing: .18em;
+                     margin-right: -.18em; text-transform: uppercase; }}
+.head .wordmark i {{ font-style: normal; font-size: 8.5pt; font-weight: 500;
+                     letter-spacing: .44em; margin-right: -.44em; margin-top: .55em;
+                     text-transform: uppercase; color: {CLAY}; }}
 .head .tag {{ margin-left: auto; text-align: right; font-size: 7pt; color: {GREY};
               text-transform: uppercase; letter-spacing: .16em; line-height: 1.7; }}
 
@@ -225,8 +224,7 @@ thead th + th, tbody td + td {{ padding-left: 3mm; }}
 <body><div class="page">
 
   <div class="head">
-    {logo_svg()}
-    <span class="wordmark">Mauckert Gallery</span>
+    <span class="wordmark"><b>Mauckert</b><i>Gallery</i></span>
     <span class="tag">Ute Mauckert · Malerin<br>Rheintal</span>
   </div>
 

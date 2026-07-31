@@ -1,34 +1,33 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ArtworkCard from "../components/ArtworkCard.astro";
-import SketchbookSlideshow from "../components/SketchbookSlideshow.astro";
 import HeroMasterpieces from "../components/HeroMasterpieces.astro";
-import { artworks, getArtworkBySlug } from "../lib/artworks";
+import { getArtworkBySlug } from "../lib/artworks";
 import { upcoming } from "../lib/exhibitions";
 import { businessInquiryMailto } from "../lib/contact";
+import { referenzen } from "../lib/references";
+import { techniquesWithCounts } from "../lib/techniques";
 import featuredData from "../../data/featured.json";
+import sketchbook from "../../data/sketchbook.json";
 
 interface FeaturedEntry { slug: string; tag: string; sold?: boolean }
-const featured = (featuredData as FeaturedEntry[])
+// Nur die drei Masterpieces — die Startseite führt in die Galerie, sie ersetzt
+// sie nicht.
+const masterpieces = (featuredData as FeaturedEntry[])
+  .filter((f) => f.tag === "Masterpiece")
   .map((f) => ({ ...f, artwork: getArtworkBySlug(f.slug) }))
-  .filter((f) => f.artwork);
-const masterpieces = featured.filter((f) => f.tag === "Masterpiece");
-const soldHighlights = featured.filter((f) => f.tag === "Verkauft");
+  .filter((f) => f.artwork)
+  .slice(0, 3);
 const next = upcoming();
-
-const techniques = [
-  { title: "Urban Sketching",  body: "Mit wenigen Strichen fange ich das pulsierende Leben der Stadt ein. Urban Sketching erlaubt es mir, Augenblicke festzuhalten und meine Erlebnisse mit der Welt zu teilen – Teil einer globalen Gemeinschaft von Künstlern.", slug: "urban-sketching" },
-  { title: "Aquarelle",        body: "Aquarellmalerei bietet mir den Raum, mit Wasser und Farbe zu spielen. Ob spontan oder geplant – jede Arbeit ist ein Spiegel meiner Gedanken und Emotionen, die sich in sanften Farbübergängen entfalten.", slug: "aquarell" },
-  { title: "Pastellkunst",     body: "Das Arbeiten mit Pastell im Feld erfordert Geduld und Präzision. Die raue Oberfläche von Pastel Mat und der Umgang mit den Materialien machen jede Session zu einem spannenden Abenteuer.", slug: "pastell" },
-  { title: "Acrylmalerei",     body: "Mit Acrylfarben erschaffe ich lebendige und dynamische Werke. Die Vielseitigkeit dieser Technik ermöglicht es mir, sowohl kräftige Farbexplosionen als auch subtile Nuancen darzustellen.", slug: "acryl" },
-];
+const techniques = techniquesWithCounts();
+const sketchbookCount = (sketchbook as unknown[]).length;
 ---
-<BaseLayout title="Mauckert Gallery – Kunst und mehr">
+<BaseLayout title="Mauckert Gallery – Kunst und mehr" intro>
   <HeroMasterpieces />
 
   {next && (
     <section class="upcoming">
-      <div class="container">
+      <div class="container reveal">
         <p class="eyebrow">Aktuelle Ausstellung</p>
         <h2>{next.title}</h2>
         <p class="upcoming-meta">{next.subtitle} · {next.location} · {next.date_label}</p>
@@ -38,69 +37,65 @@ const techniques = [
     </section>
   )}
 
-  <SketchbookSlideshow />
-
-  <section class="techniques">
-    <div class="container">
-      <h2 class="section-title">Techniken</h2>
-      <div class="technique-grid">
-        {techniques.map((t) => (
-          <a class="technique-card" href={`/galerie/kategorie/${t.slug}/`}>
-            <h3>{t.title}</h3>
-            <p>{t.body}</p>
-            <span class="more">Werke ansehen →</span>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
   <section class="featured-works">
-    <div class="container">
+    <div class="container reveal">
       <div class="section-header">
         <h2 class="section-title">Ausgewählte Werke</h2>
         <a href="/galerie/" class="section-link">Alle Werke →</a>
       </div>
-
-      <p class="eyebrow">Masterpieces</p>
-      <div class="grid-artworks" id="masterpieces-grid">
-        {masterpieces.map((f, i) => (
-          <div class={`mp-cell${i >= 3 ? " is-hidden" : ""}`}>
-            <ArtworkCard artwork={f.artwork!} badge="Masterpiece" sold={!!f.sold} />
-          </div>
+      <div class="grid-artworks">
+        {masterpieces.map((f) => (
+          <ArtworkCard artwork={f.artwork!} badge="Masterpiece" sold={!!f.sold} />
         ))}
       </div>
-      {masterpieces.length > 3 && (
-        <div class="reveal-more">
-          <button type="button" id="show-more-mp" class="btn btn-ghost">
-            Mehr Masterpieces anzeigen
-          </button>
-        </div>
-      )}
+    </div>
+  </section>
 
-      {soldHighlights.length > 0 && (
-        <>
-          <p class="eyebrow" style="margin-top:4rem;">Verkauft</p>
-          <div class="grid-artworks">
-            {soldHighlights.slice(0, 3).map((f) => (
-              <ArtworkCard artwork={f.artwork!} badge="Verkauft" sold />
-            ))}
-          </div>
-        </>
-      )}
+  <section class="techniques">
+    <div class="container reveal">
+      <h2 class="section-title">Techniken</h2>
+      <ul class="technique-row">
+        {techniques.map((t) => (
+          <li>
+            <a href={`/galerie/kategorie/${t.slug}/`}>
+              <span class="tr-title">{t.title}</span>
+              <span class="tr-count">{t.count} {t.count === 1 ? "Werk" : "Werke"}</span>
+            </a>
+          </li>
+        ))}
+        <li>
+          <a href="/skizzenbuch/">
+            <span class="tr-title">Skizzenbuch</span>
+            <span class="tr-count">{sketchbookCount} Blätter</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="trust">
+    <div class="container reveal">
+      <p class="trust-label">Hängt bei</p>
+      <ul class="trust-list">
+        {referenzen.map((r) => (
+          <li>
+            <span class="trust-name">{r.name}</span>
+            <span class="trust-ort">{r.ort}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
   <section class="b2b">
-    <div class="container">
+    <div class="container reveal">
       <p class="eyebrow">Für Unternehmen & Gastgewerbe</p>
       <h2>Kunst, die Räume veredelt</h2>
       <p class="b2b-body">
-        Originale geben Büros, Hotels, Kanzleien und Weingütern Charakter – und zeigen,
-        wofür ein Haus steht. Meine Arbeiten hängen bei der AMF Capital AG, im Lume
-        Boutique Hotel Frankfurt, im Weingut Kruger Rumpf und bei der Gemeinde
-        Waldalgesheim. Sie können Werke kaufen – oder erst einmal vier Wochen
-        kostenlos zur Probe hängen lassen und danach monatlich mieten, mit Kaufoption.
+        Ein Druck aus dem Katalog hängt in tausend anderen Häusern. Ein Original hängt
+        nur bei Ihnen. Wenn Sie mögen, bringe ich ein paar Werke vorbei und hänge sie
+        auf – vier Wochen, kostenlos, ohne Vertrag. Was bleiben darf, entscheiden Sie
+        danach.
       </p>
       <div class="b2b-cta">
         <a class="btn" href="/unternehmen">Kunst für Ihre Räume</a>
@@ -109,20 +104,4 @@ const techniques = [
     </div>
   </section>
 
-  <script is:inline>
-    (() => {
-      const btn = document.getElementById("show-more-mp");
-      if (!btn) return;
-      let open = false;
-      btn.addEventListener("click", () => {
-        open = !open;
-        document.querySelectorAll("#masterpieces-grid .mp-cell.is-hidden, #masterpieces-grid .mp-cell.is-revealed")
-          .forEach((c) => {
-            if (open) { c.classList.remove("is-hidden"); c.classList.add("is-revealed"); }
-            else      { c.classList.add("is-hidden");    c.classList.remove("is-revealed"); }
-          });
-        btn.textContent = open ? "Weniger anzeigen" : "Mehr Masterpieces anzeigen";
-      });
-    })();
-  </script>
 </BaseLayout>

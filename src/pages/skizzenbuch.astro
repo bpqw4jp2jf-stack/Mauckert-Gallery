@@ -1,0 +1,23 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SketchbookSlideshow from "../components/SketchbookSlideshow.astro";
+import sketchbook from "../../data/sketchbook.json";
+
+const count = (sketchbook as unknown[]).length;
+---
+<BaseLayout
+  title="Skizzenbuch – Mauckert Gallery"
+  description={`${count} Blätter aus dem Skizzenbuch von Ute Mauckert – Aktstudien, Porträts und Studien nach Charles Bargue.`}
+>
+  <div class="container">
+    <div class="hero" style="padding:3rem 0 0;">
+      <h1>Aus dem Skizzenbuch</h1>
+      <p class="subtitle">
+        Blätter, die nicht für die Wand entstanden sind, sondern fürs Üben. Aktstudien,
+        Porträts, Studien nach Charles Bargue – das, was hinter den fertigen Bildern liegt.
+      </p>
+    </div>
+  </div>
+
+  <SketchbookSlideshow />
+</BaseLayout>

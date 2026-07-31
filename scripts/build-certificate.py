@@ -2,7 +2,7 @@
 """Generate brand-styled Certificates of Authenticity (Echtheitszertifikate).
 
 Self-contained, print-ready A5 HTML (open in browser → Cmd/Ctrl+P → Save as PDF).
-Brand optics: navy/cream, Cormorant Garamond + Inter, MG monogram. The artwork
+Brand optics: navy/cream, Cormorant Garamond + Inter, two-line wordmark. The artwork
 photo is embedded (base64) so each file is portable and printable on its own.
 
 Usage:
@@ -26,16 +26,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MASTER = ROOT.parent / "05_Strategie" / "Inventar" / "Mauckert_Inventar_master.csv"
 BILDER = ROOT.parent / "05_Strategie" / "Inventar" / "Bilder"
-LOGO = ROOT / "public" / "logo-mg.svg"
 OUT = ROOT.parent / "05_Strategie" / "Verkauf" / "Zertifikate"
 
 NAVY, CREAM, CLAY, STONE = "#121920", "#FCF9E4", "#B98272", "#C7BFA8"
-
-
-def logo_svg():
-    svg = LOGO.read_text(encoding="utf-8")
-    svg = re.sub(r"<\?xml.*?\?>", "", svg, flags=re.S).strip()
-    return svg
 
 
 def img_data_uri(nr):
@@ -86,10 +79,13 @@ def render(data, image_uri):
     border: 1.5mm solid {NAVY}; outline: 0.4mm solid {CLAY}; outline-offset: -3mm;
     display: flex; flex-direction: column;
   }}
-  .brand {{ display:flex; align-items:center; gap:3mm; justify-content:center; }}
-  .brand svg {{ width: 14mm; height: 14mm; color: {NAVY}; }}
-  .brand .name {{ font-family:'Cormorant Garamond', Georgia, serif; font-size: 15pt;
-    letter-spacing: .28em; text-transform: uppercase; }}
+  /* Wortmarke statt Bildzeichen — dieselbe zweizeilige Sperrung wie auf der Website. */
+  .brand {{ display:flex; flex-direction:column; align-items:center; line-height:1;
+    font-family:'Cormorant Garamond', Georgia, serif; color:{NAVY}; }}
+  .brand .name {{ font-size: 19pt; font-weight:500; letter-spacing: .18em;
+    margin-right: -.18em; text-transform: uppercase; }}
+  .brand .sub {{ font-size: 9pt; font-weight:500; letter-spacing: .44em;
+    margin-right: -.44em; margin-top: .5em; text-transform: uppercase; color:{CLAY}; }}
   .title {{ text-align:center; margin: 7mm 0 1mm; }}
   .title h1 {{ font-family:'Cormorant Garamond', Georgia, serif; font-weight:600;
     font-size: 26pt; margin: 0; }}
@@ -118,7 +114,7 @@ def render(data, image_uri):
 </style></head>
 <body>
   <div class="page">
-    <div class="brand">{logo_svg()}<span class="name">Mauckert&nbsp;Gallery</span></div>
+    <div class="brand"><span class="name">Mauckert</span><span class="sub">Gallery</span></div>
     <div class="title">
       <h1>Echtheitszertifikat</h1>
       <div class="sub">Certificate of Authenticity</div>

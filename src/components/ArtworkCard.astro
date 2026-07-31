@@ -1,6 +1,6 @@
 ---
 import type { Artwork } from "../lib/artworks";
-import { primaryImage, formatPrice } from "../lib/artworks";
+import { thumbImage, formatPrice, imageSize } from "../lib/artworks";
 
 interface Props {
   artwork: Artwork;
@@ -10,7 +10,8 @@ interface Props {
 const { artwork, badge = null, sold = false } = Astro.props;
 // A work counts as sold if explicitly flagged OR marked out of stock in the data.
 const isSold = sold || artwork.in_stock === false;
-const img = primaryImage(artwork);
+const img = thumbImage(artwork);
+const size = imageSize(artwork);
 const altText = `${artwork.name}${artwork.categories.length ? ` – ${artwork.categories.join(", ")}` : ""} von Ute Mauckert`;
 ---
 <a
@@ -21,7 +22,16 @@ const altText = `${artwork.name}${artwork.categories.length ? ` – ${artwork.ca
   data-title={artwork.name}
 >
   <div class="frame">
-    {img && <img src={img} alt={altText} loading="lazy" />}
+    {img && (
+      <img
+        src={img}
+        alt={altText}
+        loading="lazy"
+        decoding="async"
+        width={size?.width}
+        height={size?.height}
+      />
+    )}
     {badge && <span class={`badge${isSold ? " badge-sold" : ""}`}>{badge}</span>}
     {isSold && !badge && <span class="badge badge-sold">Verkauft</span>}
   </div>

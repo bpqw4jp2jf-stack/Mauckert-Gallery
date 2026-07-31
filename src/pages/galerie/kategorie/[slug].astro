@@ -3,6 +3,7 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
 import ArtworkCard from "../../../components/ArtworkCard.astro";
 import GalleryControls from "../../../components/GalleryControls.astro";
 import { artworks, categories, artworksByCategorySlug } from "../../../lib/artworks";
+import { techniqueBySlug } from "../../../lib/techniques";
 
 export function getStaticPaths() {
   return categories.map((c) => ({ params: { slug: c.slug }, props: { category: c } }));
@@ -10,11 +11,14 @@ export function getStaticPaths() {
 
 const { category } = Astro.props;
 const items = artworksByCategorySlug(category.slug);
+// Ute's own words about this technique, where she has any for it.
+const technique = techniqueBySlug(category.slug);
 ---
 <BaseLayout title={`${category.name} – Mauckert Gallery`}>
   <div class="container">
     <div class="hero" style="padding:3rem 0 1rem;">
-      <h1>{category.name}</h1>
+      <h1>{technique?.title ?? category.name}</h1>
+      {technique && <p class="category-intro">{technique.intro}</p>}
       <p class="subtitle">{items.length} {items.length === 1 ? "Werk" : "Werke"}</p>
     </div>
 

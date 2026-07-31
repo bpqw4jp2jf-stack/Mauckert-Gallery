@@ -1,49 +1,60 @@
 ---
-import { getArtworkBySlug, primaryImage } from "../lib/artworks";
+import { getArtworkBySlug, primaryImage, thumbImage, aspectRatio, imageSize } from "../lib/artworks";
 import featuredData from "../../data/featured.json";
 
 interface FeaturedEntry { slug: string; tag: string; sold?: boolean }
-const all = (featuredData as FeaturedEntry[])
-  .filter((f) => f.tag === "Masterpiece")
-  .map((f) => ({ ...f, artwork: getArtworkBySlug(f.slug) }))
+
+// One work, chosen at build time. The previous version shipped all ten
+// masterpieces with loading="eager" (~5 MB) and then deleted seven of them from
+// the DOM in the browser — paid for in bytes and in a visible flash.
+const masterpieces = (featuredData as FeaturedEntry[])
+  .filter((f) => f.tag === "Masterpiece" && !f.sold)
+  .map((f) => ({ ...f, artwork: getArtworkBySlug(f.slug)! }))
   .filter((f) => f.artwork);
+
+// Landscape works carry a wide stage best; portraits would leave deep margins.
+const landscape = masterpieces.filter((f) => (aspectRatio(f.artwork) ?? 0) > 1.05);
+const pool = landscape.length ? landscape : masterpieces;
+// Rotates from build to build instead of from page load to page load.
+const featured = pool[new Date().getUTCDate() % pool.length];
+
+const art = featured.artwork;
+const full = primaryImage(art);
+const blurred = thumbImage(art); // the backdrop is blurred anyway — no need for the big file
+const size = imageSize(art);
 ---
 <section class="hero-feature">
-  <div class="container">
-    <div class="hero-text">
-      <p class="eyebrow">Mauckert Gallery</p>
-      <h1>Klassisch geschult, vor Ort gemalt</h1>
-      <p class="subtitle">
-        Malerei und Zeichnung von Ute Mauckert aus dem Rheintal – vom strengen
-        Aktstudium bis zum Aquarell im Freien. Jedes Bild ein Original mit Geschichte.
-      </p>
-    </div>
+  <div class="hero-bg" aria-hidden="true">
+    <img src={blurred} alt="" aria-hidden="true" />
+  </div>
 
-    <div class="hero-artworks" id="hero-artworks">
-      {all.map((f, i) => (
-        <a class="hero-art" href={`/galerie/${f.slug}/`} data-i={i}>
-          <div class="hero-frame">
-            <img src={primaryImage(f.artwork!)} alt={f.artwork!.name} loading="eager" />
-            {f.sold && <span class="badge badge-sold">Verkauft</span>}
-          </div>
-          <span class="hero-art-title">{f.artwork!.name}</span>
-        </a>
-      ))}
+  <div class="container hero-inner">
+    <h1 class="hero-wordmark">
+      <span class="hw-name">MAUCKERT</span>
+      <span class="hw-sub">GALLERY</span>
+    </h1>
+    <p class="hero-claim">Klassisch geschult, vor Ort gemalt</p>
+    <p class="hero-sub">
+      Ich bin Ute Mauckert, Malerin und Zeichnerin aus dem Rheintal. Am liebsten
+      arbeite ich draußen – dort, wo Licht und Wetter mitreden. Jedes Bild ein
+      Original, keins zweimal.
+    </p>
+
+    <a class="hero-art" href={`/galerie/${art.slug}/`}>
+      <img
+        src={full}
+        alt={`${art.name} von Ute Mauckert`}
+        width={size?.width}
+        height={size?.height}
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+      />
+      <span class="hero-art-title">{art.name}</span>
+    </a>
+
+    <div class="hero-cta">
+      <a class="btn" href="/galerie/">Galerie ansehen</a>
     </div>
   </div>
 </section>
-
-<script is:inline>
-  (() => {
-    const wrap = document.getElementById("hero-artworks");
-    if (!wrap) return;
-    const cards = Array.from(wrap.querySelectorAll(".hero-art"));
-    if (cards.length <= 3) return;
-    // Pick 3 random distinct indices
-    const idxs = new Set();
-    while (idxs.size < 3) idxs.add(Math.floor(Math.random() * cards.length));
-    cards.forEach((c, i) => {
-      if (!idxs.has(i)) c.remove();
-    });
-  })();
-</script>

@@ -1,18 +1,12 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { businessInquiryMailto } from "../lib/contact";
+import { referenzen } from "../lib/references";
 
 // Preise erst öffentlich zeigen, wenn die Umsatzsteuerfrage geklärt ist
 // (siehe 05_Strategie/B2B/01_Kunst_als_Service.md, Abschnitt 7.2).
 // Auf false setzen = Pakete werden ohne Zahlen ausgespielt, „auf Anfrage".
 const SHOW_PRICES = true;
-
-const referenzen = [
-  { name: "AMF Capital AG", ort: "Frankfurt" },
-  { name: "Lume Boutique Hotel", ort: "Frankfurt" },
-  { name: "Weingut Kruger Rumpf", ort: "Münster-Sarmsheim" },
-  { name: "Gemeinde Waldalgesheim", ort: "Waldalgesheim" },
-];
 
 const gruende = [
   {

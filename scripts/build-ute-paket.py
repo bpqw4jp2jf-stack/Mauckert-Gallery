@@ -7,7 +7,7 @@ Skripte und keine Ordnerstruktur — nur lesbare Seiten.
 
 Alles ist HTML, weil sie damit nichts installieren oder öffnen muss außer einem
 Doppelklick. Keine Word- oder Excel-Dateien, keine externen Aufrufe: Schriften,
-Bilder und Logo stecken in den Dateien. Das Paket funktioniert nach dem Entpacken
+Schriften und Bilder stecken in den Dateien. Das Paket funktioniert nach dem Entpacken
 aus einer Mail auch offline.
 
 Der einzige Punkt, an dem Ute wirklich handeln muss, ist das Nachmessen — das kann
@@ -39,15 +39,10 @@ MASTER = GALLERY / "05_Strategie" / "Inventar" / "Mauckert_Inventar_master.csv"
 MAMA_MD = GALLERY / "05_Strategie" / "Preisstrategie" / "Für Mama – Warum wir die Preise erhöhen.md"
 MASSLISTE = GALLERY / "05_Strategie" / "Inventar" / "Maßliste_offen.html"
 ONEPAGER = GALLERY / "05_Strategie" / "B2B" / "Onepager_Kunst_auf_Zeit.html"
-LOGO = ROOT / "public" / "logo-mg.svg"
 FONTS = ROOT / "node_modules" / "@fontsource"
 OUT = GALLERY / "99_Für_Ute"
 
 NAVY, CREAM, CLAY, STONE, GREY = "#121920", "#FCF9E4", "#B98272", "#C7BFA8", "#33414e"
-
-
-def logo_svg():
-    return re.sub(r"<\?xml.*?\?>", "", LOGO.read_text(encoding="utf-8"), flags=re.S).strip()
 
 
 def font_face(fam, p, w):
@@ -75,9 +70,15 @@ body {{ margin: 0; background: {CREAM}; color: {NAVY}; font-size: 16px; line-hei
 .wrap {{ max-width: 820px; margin: 0 auto; padding: 44px 26px 70px; }}
 header {{ display: flex; align-items: center; gap: 15px; padding-bottom: 20px;
           border-bottom: 1px solid {STONE}; margin-bottom: 32px; }}
-header svg {{ width: 42px; height: 42px; color: {NAVY}; flex: 0 0 42px; }}
-header .t {{ font-family: 'Cormorant Garamond', Georgia, serif; font-size: 26px; line-height: 1.15; }}
-header .s {{ font-size: 12.5px; color: {GREY}; }}
+/* Zweizeilige Wortmarke, gleiche Sperrung wie auf der Website. */
+header .t {{ display: flex; flex-direction: column; line-height: 1;
+             font-family: 'Cormorant Garamond', Georgia, serif; }}
+header .t b {{ font-size: 27px; font-weight: 500; letter-spacing: .18em;
+               margin-right: -.18em; text-transform: uppercase; }}
+header .t i {{ font-style: normal; font-size: 12px; font-weight: 500;
+               letter-spacing: .44em; margin-right: -.44em; margin-top: .6em;
+               text-transform: uppercase; color: {CLAY}; }}
+header .s {{ font-size: 12.5px; color: {GREY}; margin-top: 10px; }}
 h1 {{ font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400;
       font-size: 34px; margin: 0 0 10px; }}
 h2 {{ font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400;
@@ -109,7 +110,7 @@ def seite(titel, inhalt, zurueck=True):
 <title>{html.escape(titel)} — Mauckert Gallery</title>
 <style>{fonts_css()}{BASIS_CSS}</style></head>
 <body><div class="wrap">
-  <header>{logo_svg()}<div><div class="t">Mauckert Gallery</div>
+  <header><div><div class="t"><b>Mauckert</b><i>Gallery</i></div>
   <div class="s">Ute Mauckert · Malerei und Zeichnung aus dem Rheintal</div></div></header>
   {nav}
   {inhalt}
@@ -260,6 +261,16 @@ def main():
      ist die Lücke am größten, und es sind ausgerechnet die Bilder, die dein Können
      am besten zeigen.</p>
   <p>→ <a href="Ma%C3%9Fe%20nachtragen.html">Die Liste öffnen und ausdrucken</a></p>
+
+  <h2>Oder alles auf einmal, direkt am Rechner</h2>
+  <p>Wenn du lieber tippst als schreibst: Im Ordner <strong>„Werke erfassen“</strong>
+     liegt eine Seite, auf der du zu jedem Bild <strong>alle</strong> Angaben eintragen
+     kannst — Titel, Jahr, Technik, Maße, Preis, Status und gern auch eine Notiz zum Bild.
+     Zu jedem Werk siehst du das Foto, damit du weißt, welches gemeint ist.</p>
+  <p>Alles speichert sich automatisch, während du tippst. Du kannst jederzeit aufhören
+     und später weitermachen. Wenn du fertig bist, klickst du unten auf
+     <strong>„Stand sichern“</strong> und mailst mir die Datei, die dabei herunterkommt.</p>
+  <p>→ <a href="Werke%20erfassen/index.html">Werke erfassen öffnen</a></p>
 
   <h2>Zum Nachlesen</h2>
   <p>→ <a href="Preisliste.html">Deine Preisliste</a> — alle {len(verf)} verfügbaren

@@ -8,7 +8,10 @@
     "build": "astro build",
     "preview": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
-    "cf-typegen": "wrangler types"
+    "cf-typegen": "wrangler types",
+    "erfassung-datei": "node scripts/build-erfassung-datei.mjs",
+    "thumbs": "node scripts/build-artwork-thumbs.mjs",
+    "website-offline": "npm run build && node scripts/build-website-offline.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "12",
