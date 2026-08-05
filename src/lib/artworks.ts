@@ -22,6 +22,8 @@ export interface Artwork {
   categories: string[];
   category_slugs: string[];
   in_stock: boolean;
+  /** Privatbesitz (Familie/Simon): nicht verkäuflich, aber auch nicht verkauft. */
+  not_for_sale?: boolean;
   media: ArtworkMedia[];
   source_url: string;
 }

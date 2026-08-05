@@ -11,6 +11,8 @@ export function getStaticPaths() {
 const { artwork } = Astro.props;
 const main = primaryImage(artwork);
 const sold = artwork.in_stock === false;
+// Privatbesitz (Familie/Simon): nicht kaufbar, aber auch nicht verkauft.
+const statusLabel = artwork.not_for_sale ? "Privatbesitz" : "Verkauft";
 
 // The descriptions in artworks.json contain HTML (e.g. <p>…</p>); strip it for
 // meta description and alt text.
@@ -27,7 +29,7 @@ const plainDescription = (artwork.description || "")
 const categoryLabel = artwork.categories.join(", ");
 // Some works (esp. sold ones) carry price 0 — treat that as "no real price".
 const hasPrice = artwork.price != null && artwork.price > 0;
-const priceLabel = hasPrice ? formatPrice(artwork) : sold ? "Verkauft" : "Preis auf Anfrage";
+const priceLabel = hasPrice ? formatPrice(artwork) : sold ? statusLabel : "Preis auf Anfrage";
 const detailUrl = new URL(`/galerie/${artwork.slug}/`, Astro.site).toString();
 const mailto = artworkInquiryMailto({ name: artwork.name, price: priceLabel, url: detailUrl });
 const similarMailto = similarWorkMailto({ name: artwork.name, url: detailUrl });
@@ -96,7 +98,7 @@ const artworkLd = {
 
       {sold ? (
         <>
-          <div class="price price-sold">Verkauft</div>
+          <div class="price price-sold">{statusLabel}</div>
           <a class="btn btn-ghost" href={similarMailto}>Ähnliches Werk anfragen</a>
           <p class="buy-trust">Original · handsigniert · mit Echtheitszertifikat</p>
         </>

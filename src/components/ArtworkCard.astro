@@ -10,6 +10,8 @@ interface Props {
 const { artwork, badge = null, sold = false } = Astro.props;
 // A work counts as sold if explicitly flagged OR marked out of stock in the data.
 const isSold = sold || artwork.in_stock === false;
+// Privatbesitz ist nicht kaufbar, aber auch nicht verkauft — eigener Text.
+const statusLabel = artwork.not_for_sale ? "Privatbesitz" : "Verkauft";
 const img = thumbImage(artwork);
 const size = imageSize(artwork);
 const altText = `${artwork.name}${artwork.categories.length ? ` – ${artwork.categories.join(", ")}` : ""} von Ute Mauckert`;
@@ -33,10 +35,10 @@ const altText = `${artwork.name}${artwork.categories.length ? ` – ${artwork.ca
       />
     )}
     {badge && <span class={`badge${isSold ? " badge-sold" : ""}`}>{badge}</span>}
-    {isSold && !badge && <span class="badge badge-sold">Verkauft</span>}
+    {isSold && !badge && <span class="badge badge-sold">{statusLabel}</span>}
   </div>
   <div class="meta">
     <span class="title">{artwork.name}</span>
-    <span class="price">{isSold ? "Verkauft" : formatPrice(artwork)}</span>
+    <span class="price">{isSold ? statusLabel : formatPrice(artwork)}</span>
   </div>
 </a>

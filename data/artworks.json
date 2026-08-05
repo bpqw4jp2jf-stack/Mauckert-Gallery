@@ -123,36 +123,6 @@
     "source_url": "https://www.mauckertgallery.com/product-page/michael-ii"
   },
   {
-    "slug": "nicoletta-ii",
-    "name": "Nicoletta II",
-    "description": "<p>Graphit</p>",
-    "price": null,
-    "currency": "EUR",
-    "formatted_price": null,
-    "category_ids": [
-      "1a68c272-2a00-0e4c-2601-971cc578453f"
-    ],
-    "categories": [
-      "Graphit"
-    ],
-    "category_slugs": [
-      "graphit"
-    ],
-    "in_stock": true,
-    "media": [
-      {
-        "id": "595b6b_778e6ee9902a4fe7a62ddf56d1faa23f~mv2.png",
-        "title": "Nicoletta Graphit .png",
-        "width": 942,
-        "height": 1224,
-        "original_url": "https://static.wixstatic.com/media/595b6b_778e6ee9902a4fe7a62ddf56d1faa23f~mv2.png",
-        "display_url": "https://static.wixstatic.com/media/595b6b_778e6ee9902a4fe7a62ddf56d1faa23f~mv2.png/v1/fit/w_1600,q_90/file.jpg",
-        "local_path": "/images/artworks/nicoletta-ii__0.png"
-      }
-    ],
-    "source_url": "https://www.mauckertgallery.com/product-page/nicoletta-ii"
-  },
-  {
     "slug": "farbenfrohes-rheinland-ii",
     "name": "Farbenfrohes Rheinland II",
     "description": "<p>Farbenfrohes Rheinland II, ein abstraktes Gemälde, das die Kontraste und die Schönheit des Rheinlands einfängt. Die inspirierenden Farben und Formen erwecken die Sinne und laden die Betrachter ein, in die deutsche Sprache der Kunst einzutauchen. Von lebendigen Grüntönen bis hin zu kräftigen Gelbtönen fängt dieses Gemälde die Vielfalt und Schönheit der rheinischen Landschaft ein.</p>",
@@ -171,7 +141,7 @@
       "pastell",
       "abstrakt"
     ],
-    "in_stock": true,
+    "in_stock": false,
     "media": [
       {
         "id": "595b6b_0aa3177258bf44a2a90606224fcaa04a~mv2.jpg",
@@ -352,39 +322,6 @@
       }
     ],
     "source_url": "https://www.mauckertgallery.com/product-page/tutu-der-kleine-racker"
-  },
-  {
-    "slug": "markus",
-    "name": "Markus",
-    "description": "<p>Graphit und Kohle auf getöntem Papier</p>",
-    "price": null,
-    "currency": "EUR",
-    "formatted_price": null,
-    "category_ids": [
-      "1a68c272-2a00-0e4c-2601-971cc578453f",
-      "5533c3a2-35ae-1271-85ce-fec50555c039"
-    ],
-    "categories": [
-      "Graphit",
-      "Kohle"
-    ],
-    "category_slugs": [
-      "graphit",
-      "kohle"
-    ],
-    "in_stock": true,
-    "media": [
-      {
-        "id": "595b6b_1643d4b8b9f248a68229253a81601bd1~mv2.jpg",
-        "title": "Markus Graphit und Kohle auf getöntem Papier_edited.jpg",
-        "width": 1761,
-        "height": 2546,
-        "original_url": "https://static.wixstatic.com/media/595b6b_1643d4b8b9f248a68229253a81601bd1~mv2.jpg",
-        "display_url": "https://static.wixstatic.com/media/595b6b_1643d4b8b9f248a68229253a81601bd1~mv2.jpg/v1/fit/w_1600,q_90/file.jpg",
-        "local_path": "/images/artworks/markus__0.jpg"
-      }
-    ],
-    "source_url": "https://www.mauckertgallery.com/product-page/markus"
   },
   {
     "slug": "geträumte-landschaft",
@@ -1140,7 +1077,7 @@
     "category_slugs": [
       "pastell"
     ],
-    "in_stock": true,
+    "in_stock": false,
     "media": [
       {
         "id": "595b6b_8d0cf2f888da43aaa62fad7646ccd394~mv2.jpeg",
@@ -1230,7 +1167,7 @@
       "acryl",
       "abstrakt"
     ],
-    "in_stock": true,
+    "in_stock": false,
     "media": [
       {
         "id": "595b6b_b97ace685715451a801c8a7c13fcb444~mv2.jpg",
@@ -1242,7 +1179,8 @@
         "local_path": "/images/artworks/peaceful-ocean-view__0.jpg"
       }
     ],
-    "source_url": "https://www.mauckertgallery.com/product-page/peaceful-ocean-view"
+    "source_url": "https://www.mauckertgallery.com/product-page/peaceful-ocean-view",
+    "not_for_sale": true
   },
   {
     "slug": "rasche-skizze",
@@ -1629,13 +1567,13 @@
     "slug": "hommage-an-gerhard-richter-privat",
     "name": "Hommage an G. Richter",
     "description": "<p>Öl auf Leinwand</p>",
-    "price": 575,
+    "price": null,
     "currency": "EUR",
-    "formatted_price": "575,00€",
+    "formatted_price": null,
     "category_ids": [],
     "categories": [],
     "category_slugs": [],
-    "in_stock": true,
+    "in_stock": false,
     "media": [
       {
         "id": "595b6b_d72f5caaff2249b7863208d178265726~mv2.jpg",
@@ -1647,7 +1585,8 @@
         "local_path": "/images/artworks/hommage-an-gerhard-richter-privat__0.jpg"
       }
     ],
-    "source_url": "https://www.mauckertgallery.com/product-page/hommage-an-gerhard-richter-privat"
+    "source_url": "https://www.mauckertgallery.com/product-page/hommage-an-gerhard-richter-privat",
+    "not_for_sale": true
   },
   {
     "slug": "blick-auf-abendliches-bingen",
@@ -2454,7 +2393,7 @@
     "category_ids": [],
     "categories": [],
     "category_slugs": [],
-    "in_stock": false,
+    "in_stock": true,
     "media": [
       {
         "id": "595b6b_ae008cc1e28940ed9ca77a05828534f3~mv2.jpeg",
@@ -3114,7 +3053,7 @@
     "category_slugs": [
       "aquarell"
     ],
-    "in_stock": true,
+    "in_stock": false,
     "media": [
       {
         "id": "595b6b_a3b7d2d2fec54a138e2aab1fd925a665~mv2.jpg",
@@ -3198,7 +3137,7 @@
     "category_ids": [],
     "categories": [],
     "category_slugs": [],
-    "in_stock": false,
+    "in_stock": true,
     "media": [
       {
         "id": "595b6b_175901ae60894db0a6d14f7120bd86df~mv2.jpeg",
