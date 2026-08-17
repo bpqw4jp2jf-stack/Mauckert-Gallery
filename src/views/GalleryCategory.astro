@@ -1,0 +1,47 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ArtworkCard from "../components/ArtworkCard.astro";
+import GalleryControls from "../components/GalleryControls.astro";
+import type { Category } from "../lib/artworks";
+import { artworksByCategorySlug, localizedCategories } from "../lib/artworks";
+import { techniqueBySlug } from "../lib/techniques";
+import type { Lang } from "../i18n/config";
+import { otherLang } from "../i18n/config";
+import { useTranslations, workCount } from "../i18n/ui";
+import { categoryName } from "../i18n/artwork-text";
+import { categoryPath, path } from "../i18n/paths";
+
+const { lang, category } = Astro.props as { lang: Lang; category: Category };
+const t = useTranslations(lang);
+const items = artworksByCategorySlug(category.slug);
+const label = categoryName(category.slug, category.name, lang);
+// Ute's own words about this technique, where she has any for it.
+const technique = techniqueBySlug(category.slug, lang);
+const categories = localizedCategories(lang);
+---
+<BaseLayout
+  title={`${label} – Mauckert Gallery`}
+  lang={lang}
+  altPath={categoryPath(category.slug, otherLang(lang))}
+>
+  <div class="container">
+    <div class="hero" style="padding:3rem 0 1rem;">
+      <h1>{technique?.title ?? label}</h1>
+      {technique && <p class="category-intro">{technique.intro}</p>}
+      <p class="subtitle">{workCount(items.length, lang)}</p>
+    </div>
+
+    <nav class="filter-bar">
+      <a href={path("gallery", lang)}>{t("gallery.all")}</a>
+      {categories.map((c) => (
+        <a href={categoryPath(c.slug, lang)} class={c.slug === category.slug ? "active" : ""}>{c.name}</a>
+      ))}
+    </nav>
+
+    <GalleryControls total={items.length} lang={lang} />
+
+    <div class="grid-artworks">
+      {items.map((a) => <ArtworkCard artwork={a} lang={lang} />)}
+    </div>
+  </div>
+</BaseLayout>

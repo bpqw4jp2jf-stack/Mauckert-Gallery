@@ -1,0 +1,28 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SketchbookSlideshow from "../components/SketchbookSlideshow.astro";
+import type { Lang } from "../i18n/config";
+import { otherLang } from "../i18n/config";
+import { useTranslations } from "../i18n/ui";
+import { path } from "../i18n/paths";
+import sketchbook from "../../data/sketchbook.json";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = useTranslations(lang);
+const count = (sketchbook as unknown[]).length;
+---
+<BaseLayout
+  title={t("sketchbook.title")}
+  description={t("sketchbook.description", { count })}
+  lang={lang}
+  altPath={path("sketchbook", otherLang(lang))}
+>
+  <div class="container">
+    <div class="hero" style="padding:3rem 0 0;">
+      <h1>{t("sketchbook.h1")}</h1>
+      <p class="subtitle">{t("sketchbook.sub")}</p>
+    </div>
+  </div>
+
+  <SketchbookSlideshow lang={lang} />
+</BaseLayout>

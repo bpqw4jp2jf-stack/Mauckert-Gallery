@@ -1,24 +1,29 @@
 ---
 import sketchbook from "../../data/sketchbook.json";
+import type { Lang } from "../i18n/config";
+import { useTranslations } from "../i18n/ui";
 
 interface Slide { title: string; src: string; thumb: string }
 const slides = sketchbook as Slide[];
 const initial = slides[0];
+// Blatt-Titel bleiben deutsch — es sind Werktitel.
+const { lang = "de" } = Astro.props as { lang?: Lang };
+const t = useTranslations(lang);
 ---
 <section class="sketchbook">
   <div class="container">
     <figure class="sketchbook-quote">
-      <blockquote>„Die Zeichnung ist die Ehrlichkeit der Kunst."</blockquote>
-      <figcaption>— Hetty Krist</figcaption>
+      <blockquote>{t("sketchbook.quote")}</blockquote>
+      <figcaption>{t("sketchbook.quoteBy")}</figcaption>
     </figure>
 
-    <p class="eyebrow" style="text-align:center;">Sketchbook II</p>
-    <h2 class="section-title" style="text-align:center;">Aus dem Skizzenbuch</h2>
+    <p class="eyebrow" style="text-align:center;">{t("sketchbook.eyebrow")}</p>
+    <h2 class="section-title" style="text-align:center;">{t("sketchbook.h1")}</h2>
 
     <div class="slideshow" data-total={slides.length}>
-      <button class="slide-nav prev" type="button" aria-label="Vorheriges Bild">‹</button>
-      <div class="slide-stage" role="region" aria-roledescription="Bildergalerie" aria-live="polite">
-        <button class="slide-main" type="button" aria-label="Bild vergrößern">
+      <button class="slide-nav prev" type="button" aria-label={t("media.prev")}>‹</button>
+      <div class="slide-stage" role="region" aria-roledescription={t("media.gallery")} aria-live="polite">
+        <button class="slide-main" type="button" aria-label={t("media.enlarge")}>
           <img
             id="sb-main"
             src={initial.src}
@@ -32,7 +37,7 @@ const initial = slides[0];
           <span id="sb-title">{initial.title}</span>
         </div>
       </div>
-      <button class="slide-nav next" type="button" aria-label="Nächstes Bild">›</button>
+      <button class="slide-nav next" type="button" aria-label={t("media.next")}>›</button>
     </div>
 
     <div class="slide-thumbs" id="sb-thumbs">
@@ -50,10 +55,10 @@ const initial = slides[0];
   </div>
 
   <div class="lightbox" id="sb-lightbox" hidden>
-    <button class="lightbox-close" id="sb-close" aria-label="Schließen">×</button>
-    <button class="lightbox-nav prev" id="sb-lb-prev" aria-label="Vorheriges Bild">‹</button>
+    <button class="lightbox-close" id="sb-close" aria-label={t("media.close")}>×</button>
+    <button class="lightbox-nav prev" id="sb-lb-prev" aria-label={t("media.prev")}>‹</button>
     <img id="sb-lb-img" alt="" />
-    <button class="lightbox-nav next" id="sb-lb-next" aria-label="Nächstes Bild">›</button>
+    <button class="lightbox-nav next" id="sb-lb-next" aria-label={t("media.next")}>›</button>
     <div class="lightbox-caption" id="sb-lb-caption"></div>
   </div>
 </section>

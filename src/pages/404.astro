@@ -1,18 +1,32 @@
 ---
+// Zweisprachig, weil es nur eine 404-Seite gibt: Cloudflare liefert diese
+// Datei für jeden Fehltreffer aus, auch für /en/…. Wer auf Englisch unterwegs
+// war, soll hier nicht in einer deutschen Sackgasse landen.
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { useTranslations } from "../i18n/ui";
+import { path } from "../i18n/paths";
+
+const de = useTranslations("de");
+const en = useTranslations("en");
 ---
-<BaseLayout title="Seite nicht gefunden – Mauckert Gallery" description="Diese Seite gibt es leider nicht.">
+<BaseLayout title={de("nf.title")} description={de("nf.description")} lang="de">
   <div class="container">
     <div class="notfound">
       <p class="nf-code">404</p>
-      <h1>Diese Seite gibt es leider nicht</h1>
-      <p class="nf-text">
-        Vielleicht wurde sie verschoben oder das Werk ist nicht mehr verfügbar.
-        Schauen Sie sich gern in der Galerie um.
-      </p>
+      <h1>{de("nf.h1")}</h1>
+      <p class="nf-text">{de("nf.text")}</p>
       <div class="nf-actions">
-        <a class="btn" href="/galerie/">Zur Galerie</a>
-        <a class="btn btn-ghost" href="/">Zur Startseite</a>
+        <a class="btn" href={path("gallery", "de")}>{de("nf.gallery")}</a>
+        <a class="btn btn-ghost" href={path("home", "de")}>{de("nf.home")}</a>
+      </div>
+
+      <div class="nf-en" lang="en">
+        <h2>{en("nf.h1")}</h2>
+        <p class="nf-text">{en("nf.text")}</p>
+        <div class="nf-actions">
+          <a class="btn" href={path("gallery", "en")}>{en("nf.gallery")}</a>
+          <a class="btn btn-ghost" href={path("home", "en")}>{en("nf.home")}</a>
+        </div>
       </div>
     </div>
   </div>
@@ -34,4 +48,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   }
   .nf-text { color: var(--stone); margin: 1rem auto 2rem; }
   .nf-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .nf-en {
+    margin-top: 3.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .nf-en h2 { font-size: 1.5rem; }
 </style>

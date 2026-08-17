@@ -1,0 +1,143 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ArtworkCard from "../components/ArtworkCard.astro";
+import type { Artwork } from "../lib/artworks";
+import {
+  artworks,
+  formatPrice,
+  primaryImage,
+  describe,
+  artworkCategories,
+  statusLabel,
+} from "../lib/artworks";
+import { artworkInquiryMailto, similarWorkMailto } from "../lib/contact";
+import type { Lang } from "../i18n/config";
+import { otherLang } from "../i18n/config";
+import { useTranslations } from "../i18n/ui";
+import { artworkPath, path } from "../i18n/paths";
+
+const { lang, artwork } = Astro.props as { lang: Lang; artwork: Artwork };
+const t = useTranslations(lang);
+const main = primaryImage(artwork);
+const sold = artwork.in_stock === false;
+// Privatbesitz (Familie/Simon): nicht kaufbar, aber auch nicht verkauft.
+const status = statusLabel(artwork, lang);
+
+// Werktitel bleiben in beiden Sprachen deutsch (Signatur, Werkverzeichnis,
+// Zertifikat); die Beschreibung wird übersetzt, wo eine Fassung vorliegt.
+const description = describe(artwork, lang);
+const cats = artworkCategories(artwork, lang);
+const categoryLabel = cats.join(", ");
+// Some works (esp. sold ones) carry price 0 — treat that as "no real price".
+const hasPrice = artwork.price != null && artwork.price > 0;
+const priceLabel = hasPrice
+  ? formatPrice(artwork, lang)
+  : sold
+    ? status
+    : t("artwork.priceOnRequest");
+const detailUrl = new URL(artworkPath(artwork.slug, lang), Astro.site).toString();
+const mailto = artworkInquiryMailto({ name: artwork.name, price: priceLabel, url: detailUrl, lang });
+const similarMailto = similarWorkMailto({ name: artwork.name, url: detailUrl, lang });
+
+// "Ähnliche Werke": gleiche Kategorie zuerst, verfügbare bevorzugt, dann auffüllen.
+const isAvail = (a: Artwork) => a.in_stock !== false;
+const sameCat = artworks.filter(
+  (a) => a.slug !== artwork.slug && a.category_slugs.some((s) => artwork.category_slugs.includes(s)),
+);
+const others = artworks.filter((a) => a.slug !== artwork.slug && !sameCat.includes(a));
+const related = [
+  ...sameCat.filter(isAvail),
+  ...sameCat.filter((a) => !isAvail(a)),
+  ...others.filter(isAvail),
+].slice(0, 3);
+const metaDescription = [
+  t("artwork.metaLead", { name: artwork.name, cat: categoryLabel ? categoryLabel + ", " : "" }),
+  description,
+  priceLabel,
+]
+  .filter(Boolean)
+  .join(" ")
+  .slice(0, 300);
+const altText = t("artwork.alt", {
+  name: artwork.name,
+  cat: categoryLabel ? ` – ${categoryLabel}` : "",
+});
+
+const artworkLd = {
+  "@context": "https://schema.org",
+  "@type": "VisualArtwork",
+  name: artwork.name,
+  ...(description ? { description } : {}),
+  ...(categoryLabel ? { artform: categoryLabel, artMedium: categoryLabel } : {}),
+  image: new URL(main, Astro.site).toString(),
+  url: detailUrl,
+  creator: { "@type": "Person", name: "Ute Mauckert" },
+  ...(hasPrice
+    ? {
+        offers: {
+          "@type": "Offer",
+          price: artwork.price,
+          priceCurrency: artwork.currency || "EUR",
+          availability: artwork.in_stock
+            ? "https://schema.org/InStock"
+            : "https://schema.org/SoldOut",
+          url: detailUrl,
+        },
+      }
+    : {}),
+};
+---
+<BaseLayout
+  title={`${artwork.name} – Mauckert Gallery`}
+  description={metaDescription}
+  type="article"
+  image={main}
+  jsonLd={artworkLd}
+  lang={lang}
+  altPath={artworkPath(artwork.slug, otherLang(lang))}
+>
+  <div class="container artwork-detail">
+    <div class="images">
+      {artwork.media.map((m, i) => (
+        <img src={m.local_path || m.display_url} alt={altText} loading={i === 0 ? "eager" : "lazy"} />
+      ))}
+    </div>
+    <aside class="info">
+      <h1>{artwork.name}</h1>
+      {cats.length > 0 && <p class="eyebrow">{cats.join(" · ")}</p>}
+      {description && <p>{description}</p>}
+
+      {sold ? (
+        <>
+          <div class="price price-sold">{status}</div>
+          <a class="btn btn-ghost" href={similarMailto}>{t("artwork.enquireSimilar")}</a>
+          <p class="buy-trust">{t("artwork.trust")}</p>
+        </>
+      ) : (
+        <>
+          <div class="price">{priceLabel}</div>
+          <a class="btn" href={mailto}>{t("artwork.enquire")}</a>
+          <p class="buy-trust">{t("artwork.trustAvailable")}</p>
+        </>
+      )}
+
+      <p style="margin-top:2rem;">
+        <a href={path("gallery", lang)} style="color:var(--muted);">{t("artwork.back")}</a>
+      </p>
+    </aside>
+  </div>
+
+  {related.length > 0 && (
+    <section class="related container">
+      <h2 class="section-title">{t("artwork.related")}</h2>
+      <div class="grid-artworks">
+        {related.map((a) => <ArtworkCard artwork={a} lang={lang} />)}
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .related { margin-top: 4rem; }
+  .related .section-title { margin-bottom: 1.5rem; }
+</style>

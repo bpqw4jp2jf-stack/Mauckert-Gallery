@@ -1,0 +1,348 @@
+---
+// Datenschutzerklärung / Privacy policy.
+//
+// Die deutsche Fassung ist die rechtlich maßgebliche. Die englische ist eine
+// Lesehilfe und sagt das auch — mit Link auf das Original.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { INQUIRY_EMAIL, PHONE_DISPLAY, PHONE_HREF } from "../lib/contact";
+import type { Lang } from "../i18n/config";
+import { otherLang } from "../i18n/config";
+import { useTranslations } from "../i18n/ui";
+import { path } from "../i18n/paths";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = useTranslations(lang);
+---
+<BaseLayout
+  title={t("legal.privacyTitle")}
+  lang={lang}
+  altPath={path("privacy", otherLang(lang))}
+>
+  <div class="container">
+    <div class="hero" style="padding:3.5rem 0 1.5rem;">
+      <h1>{t("legal.privacyH1")}</h1>
+    </div>
+    <div class="prose">
+      {lang === "en" && (
+        <p class="legal-note">
+          {t("legal.bindingNote")}{" "}
+          <a href={path("privacy", "de")} hreflang="de">{t("legal.bindingLink")}</a>
+        </p>
+      )}
+
+      {lang === "de" ? (
+        <>
+          <h2>1. Datenschutz auf einen Blick</h2>
+          <p>
+            Die folgenden Hinweise geben einen einfachen Überblick darüber, was mit Ihren
+            personenbezogenen Daten passiert, wenn Sie diese Website besuchen. Personenbezogene
+            Daten sind alle Daten, mit denen Sie persönlich identifiziert werden können.
+          </p>
+          <p>
+            Diese Website ist eine reine Informations- und Galerie-Website. Es gibt kein
+            Kontaktformular, keine Benutzerkonten und keine Werbe-Tools. Zur anonymen
+            Reichweitenmessung wird ein cookieloses Analyse-Tool eingesetzt (siehe Punkt 7);
+            personenbezogene Profile werden nicht gebildet. Die Kontaktaufnahme erfolgt
+            ausschließlich über die angegebene E-Mail-Adresse oder Telefonnummer.
+          </p>
+
+          <h2>2. Verantwortliche Stelle</h2>
+          <p>
+            Verantwortlich für die Datenverarbeitung auf dieser Website ist:
+          </p>
+          <p>
+            Mauckert Gallery<br />
+            Inhaberin: Ute Mauckert<br />
+            Schillerstraße 26<br />
+            55413 Weiler bei Bingen
+          </p>
+          <p>
+            Telefon: <a href={`tel:${PHONE_HREF}`}>{PHONE_DISPLAY.de}</a><br />
+            E-Mail: <a href={`mailto:${INQUIRY_EMAIL}`}>{INQUIRY_EMAIL}</a>
+          </p>
+          <p>
+            Verantwortliche Stelle ist die natürliche oder juristische Person, die allein oder
+            gemeinsam mit anderen über die Zwecke und Mittel der Verarbeitung von
+            personenbezogenen Daten entscheidet.
+          </p>
+
+          <h2>3. Hosting</h2>
+          <p>
+            Wir hosten diese Website beim folgenden Anbieter:
+          </p>
+          <p>
+            Cloudflare, Inc.<br />
+            101 Townsend St<br />
+            San Francisco, CA 94107, USA
+          </p>
+          <p>
+            Cloudflare stellt die Website über ein weltweites Servernetzwerk bereit. Dabei
+            werden technisch notwendige Daten (insbesondere Ihre IP-Adresse) verarbeitet, um die
+            Website auszuliefern und vor Angriffen zu schützen. Rechtsgrundlage ist Art. 6 Abs. 1
+            lit. f DSGVO; wir haben ein berechtigtes Interesse an einer sicheren und effizienten
+            Bereitstellung unseres Online-Angebots. Cloudflare kann hierzu technisch notwendige
+            Cookies (z. B. zur Bot-Abwehr) setzen.
+          </p>
+          <p>
+            Die Verarbeitung kann auch auf Servern in den USA erfolgen. Die Datenübertragung in
+            die USA wird auf die Standardvertragsklauseln der EU-Kommission sowie – soweit
+            einschlägig – das EU-US Data Privacy Framework gestützt. Mit Cloudflare besteht ein
+            Vertrag zur Auftragsverarbeitung (AVV).
+          </p>
+
+          <h2>4. Server-Log-Dateien</h2>
+          <p>
+            Beim Aufruf der Website werden automatisch Informationen erfasst, die Ihr Browser
+            übermittelt. Dies sind:
+          </p>
+          <p>
+            Browsertyp und -version, verwendetes Betriebssystem, Referrer-URL, Hostname des
+            zugreifenden Rechners, Uhrzeit der Serveranfrage und IP-Adresse.
+          </p>
+          <p>
+            Diese Daten dienen der technisch fehlerfreien Darstellung und der Sicherheit der
+            Website und werden nicht mit anderen Datenquellen zusammengeführt. Rechtsgrundlage ist
+            Art. 6 Abs. 1 lit. f DSGVO.
+          </p>
+
+          <h2>5. Schriftarten</h2>
+          <p>
+            Zur einheitlichen Darstellung von Schriftarten werden die verwendeten Schriften
+            („Cormorant Garamond“ und „Inter“) lokal von unserem eigenen Server geladen. Es
+            besteht dabei keine Verbindung zu Servern Dritter, und es werden hierfür keine Daten an
+            Dritte (insbesondere nicht an Google) übertragen.
+          </p>
+
+          <h2>6. Cookies</h2>
+          <p>
+            Diese Website setzt selbst keine Cookies zu Analyse- oder Werbezwecken. Lediglich
+            technisch notwendige Cookies können durch unseren Hoster (Cloudflare) zur Absicherung
+            des Betriebs gesetzt werden (Art. 6 Abs. 1 lit. f DSGVO). Sie können Ihren Browser so
+            einstellen, dass Cookies generell oder im Einzelfall ausgeschlossen werden; die
+            Funktionalität dieser Website bleibt davon im Wesentlichen unberührt.
+          </p>
+
+          <h2>7. Reichweitenmessung (Cloudflare Web Analytics)</h2>
+          <p>
+            Zur anonymen statistischen Auswertung der Nutzung dieser Website setzen wir
+            „Cloudflare Web Analytics“ ein, einen Dienst der Cloudflare, Inc. Das Tool arbeitet
+            <strong>ohne Cookies</strong> und ohne Wiedererkennung einzelner Besucherinnen und
+            Besucher (kein Fingerprinting). Erfasst werden ausschließlich aggregierte Angaben wie
+            aufgerufene Seiten, ungefähre Herkunft (Land), verweisende Seite sowie Browser- und
+            Gerätetyp. Es werden <strong>keine personenbezogenen Profile</strong> gebildet und keine
+            Daten zu Werbezwecken an Dritte weitergegeben.
+          </p>
+          <p>
+            Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer
+            datensparsamen, anonymen Reichweitenmessung). Da keine Cookies gesetzt und keine
+            personenbezogenen Daten gespeichert werden, ist hierfür keine Einwilligung erforderlich.
+          </p>
+
+          <h2>8. Kontaktaufnahme per E-Mail oder Telefon</h2>
+          <p>
+            Wenn Sie uns per E-Mail oder Telefon kontaktieren, werden Ihre Angaben inklusive der
+            von Ihnen gemachten personenbezogenen Daten (z. B. Name, Anliegen) zum Zwecke der
+            Bearbeitung Ihrer Anfrage gespeichert und verarbeitet. Diese Daten geben wir nicht ohne
+            Ihre Einwilligung weiter.
+          </p>
+          <p>
+            Die Verarbeitung erfolgt auf Grundlage von Art. 6 Abs. 1 lit. b DSGVO, sofern Ihre
+            Anfrage mit der Erfüllung eines Vertrags zusammenhängt oder zur Durchführung
+            vorvertraglicher Maßnahmen erforderlich ist. In allen übrigen Fällen beruht die
+            Verarbeitung auf unserem berechtigten Interesse an der effektiven Bearbeitung der an
+            uns gerichteten Anfragen (Art. 6 Abs. 1 lit. f DSGVO). Die Daten verbleiben bei uns,
+            bis Sie uns zur Löschung auffordern oder der Zweck für die Speicherung entfällt;
+            zwingende gesetzliche Aufbewahrungsfristen bleiben unberührt.
+          </p>
+
+          <h2>9. SSL- bzw. TLS-Verschlüsselung</h2>
+          <p>
+            Diese Seite nutzt aus Sicherheitsgründen eine SSL- bzw. TLS-Verschlüsselung. Eine
+            verschlüsselte Verbindung erkennen Sie daran, dass die Adresszeile des Browsers von
+            „http://“ auf „https://“ wechselt und am Schloss-Symbol in der Browserzeile. Bei
+            aktiver Verschlüsselung können die Daten, die Sie an uns übermitteln, nicht von Dritten
+            mitgelesen werden.
+          </p>
+
+          <h2>10. Ihre Rechte</h2>
+          <p>
+            Sie haben im Rahmen der gesetzlichen Bestimmungen jederzeit das Recht auf:
+          </p>
+          <p>
+            unentgeltliche Auskunft über Ihre gespeicherten Daten, deren Herkunft, Empfänger und
+            den Zweck der Verarbeitung (Art. 15 DSGVO); Berichtigung (Art. 16 DSGVO); Löschung
+            (Art. 17 DSGVO); Einschränkung der Verarbeitung (Art. 18 DSGVO); Datenübertragbarkeit
+            (Art. 20 DSGVO); sowie Widerruf einer erteilten Einwilligung mit Wirkung für die
+            Zukunft. Hierzu können Sie sich jederzeit an uns wenden.
+          </p>
+          <p>
+            <strong>Widerspruchsrecht (Art. 21 DSGVO):</strong> Sofern die Verarbeitung auf
+            Art. 6 Abs. 1 lit. f DSGVO beruht, haben Sie das Recht, aus Gründen, die sich aus Ihrer
+            besonderen Situation ergeben, jederzeit Widerspruch gegen die Verarbeitung Ihrer
+            personenbezogenen Daten einzulegen.
+          </p>
+          <p>
+            <strong>Beschwerderecht:</strong> Ihnen steht ein Beschwerderecht bei einer
+            Datenschutz-Aufsichtsbehörde zu, insbesondere in dem Mitgliedstaat Ihres gewöhnlichen
+            Aufenthalts, Ihres Arbeitsplatzes oder des Orts des mutmaßlichen Verstoßes.
+          </p>
+        </>
+      ) : (
+        <>
+          <h2>1. Data protection at a glance</h2>
+          <p>
+            The notes below give a straightforward overview of what happens to your personal data
+            when you visit this website. Personal data means any data by which you can be
+            personally identified.
+          </p>
+          <p>
+            This website is purely an information and gallery site. There is no contact form, no
+            user accounts and no advertising tools. A cookieless analytics tool is used for
+            anonymous traffic measurement (see point 7); no personal profiles are created. Contact
+            is made solely via the e-mail address or telephone number given here.
+          </p>
+
+          <h2>2. Controller</h2>
+          <p>The controller for data processing on this website is:</p>
+          <p>
+            Mauckert Gallery<br />
+            Owner: Ute Mauckert<br />
+            Schillerstraße 26<br />
+            55413 Weiler bei Bingen, Germany
+          </p>
+          <p>
+            Telephone: <a href={`tel:${PHONE_HREF}`}>{PHONE_DISPLAY.en}</a><br />
+            E-mail: <a href={`mailto:${INQUIRY_EMAIL}`}>{INQUIRY_EMAIL}</a>
+          </p>
+          <p>
+            The controller is the natural or legal person who alone or jointly with others decides
+            on the purposes and means of the processing of personal data.
+          </p>
+
+          <h2>3. Hosting</h2>
+          <p>We host this website with the following provider:</p>
+          <p>
+            Cloudflare, Inc.<br />
+            101 Townsend St<br />
+            San Francisco, CA 94107, USA
+          </p>
+          <p>
+            Cloudflare delivers the website via a worldwide network of servers. In doing so,
+            technically necessary data (in particular your IP address) is processed in order to
+            deliver the site and protect it against attacks. The legal basis is Art. 6 (1) (f)
+            GDPR; we have a legitimate interest in providing our online offering securely and
+            efficiently. For this purpose Cloudflare may set technically necessary cookies (e.g.
+            for bot protection).
+          </p>
+          <p>
+            Processing may also take place on servers in the USA. The transfer of data to the USA
+            is based on the European Commission's standard contractual clauses and – where
+            applicable – the EU-US Data Privacy Framework. A data processing agreement is in place
+            with Cloudflare.
+          </p>
+
+          <h2>4. Server log files</h2>
+          <p>
+            When the website is accessed, information transmitted by your browser is recorded
+            automatically. This comprises:
+          </p>
+          <p>
+            browser type and version, operating system used, referrer URL, host name of the
+            accessing computer, time of the server request and IP address.
+          </p>
+          <p>
+            This data serves the technically correct presentation and the security of the website
+            and is not merged with other data sources. The legal basis is Art. 6 (1) (f) GDPR.
+          </p>
+
+          <h2>5. Fonts</h2>
+          <p>
+            To display fonts consistently, the typefaces used (“Cormorant Garamond” and “Inter”)
+            are loaded locally from our own server. No connection to third-party servers is
+            established, and no data is transferred to third parties (in particular not to Google)
+            for this purpose.
+          </p>
+
+          <h2>6. Cookies</h2>
+          <p>
+            This website itself sets no cookies for analytics or advertising purposes. Only
+            technically necessary cookies may be set by our host (Cloudflare) to secure operation
+            (Art. 6 (1) (f) GDPR). You can set your browser to refuse cookies generally or in
+            individual cases; the functionality of this website remains essentially unaffected.
+          </p>
+
+          <h2>7. Traffic measurement (Cloudflare Web Analytics)</h2>
+          <p>
+            For anonymous statistical analysis of how this website is used, we employ “Cloudflare
+            Web Analytics”, a service provided by Cloudflare, Inc. The tool works
+            <strong>without cookies</strong> and without recognising individual visitors (no
+            fingerprinting). Only aggregated information is recorded, such as pages viewed,
+            approximate origin (country), referring page, and browser and device type.
+            <strong>No personal profiles</strong> are created and no data is passed on to third
+            parties for advertising purposes.
+          </p>
+          <p>
+            The legal basis is Art. 6 (1) (f) GDPR (legitimate interest in data-minimising,
+            anonymous traffic measurement). As no cookies are set and no personal data is stored,
+            no consent is required for this.
+          </p>
+
+          <h2>8. Contact by e-mail or telephone</h2>
+          <p>
+            If you contact us by e-mail or telephone, your details including the personal data you
+            provide (e.g. name, subject of your enquiry) are stored and processed for the purpose
+            of handling your enquiry. We do not pass this data on without your consent.
+          </p>
+          <p>
+            Processing takes place on the basis of Art. 6 (1) (b) GDPR where your enquiry relates
+            to the performance of a contract or is necessary for pre-contractual measures. In all
+            other cases processing is based on our legitimate interest in effectively handling the
+            enquiries addressed to us (Art. 6 (1) (f) GDPR). The data remains with us until you
+            ask us to delete it or the purpose for storing it no longer applies; mandatory
+            statutory retention periods remain unaffected.
+          </p>
+
+          <h2>9. SSL / TLS encryption</h2>
+          <p>
+            For security reasons this site uses SSL / TLS encryption. You can tell that a
+            connection is encrypted because the browser's address bar changes from “http://” to
+            “https://” and by the padlock symbol in the browser bar. When encryption is active,
+            the data you transmit to us cannot be read by third parties.
+          </p>
+
+          <h2>10. Your rights</h2>
+          <p>Within the statutory provisions you have the right at any time to:</p>
+          <p>
+            free information about your stored data, its origin, its recipients and the purpose of
+            processing (Art. 15 GDPR); rectification (Art. 16 GDPR); erasure (Art. 17 GDPR);
+            restriction of processing (Art. 18 GDPR); data portability (Art. 20 GDPR); and
+            withdrawal of consent once given, with effect for the future. You can contact us about
+            any of these at any time.
+          </p>
+          <p>
+            <strong>Right to object (Art. 21 GDPR):</strong> where processing is based on
+            Art. 6 (1) (f) GDPR, you have the right to object at any time to the processing of
+            your personal data on grounds arising from your particular situation.
+          </p>
+          <p>
+            <strong>Right to lodge a complaint:</strong> you have the right to lodge a complaint
+            with a data protection supervisory authority, in particular in the member state of
+            your habitual residence, your place of work or the place of the alleged infringement.
+          </p>
+        </>
+      )}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  /* Hinweis auf die verbindliche deutsche Fassung. */
+  .legal-note {
+    border-left: 3px solid var(--clay);
+    padding: 0.75rem 1rem;
+    margin-bottom: 2rem;
+    font-size: 0.92rem;
+    font-style: italic;
+    color: var(--muted);
+  }
+</style>

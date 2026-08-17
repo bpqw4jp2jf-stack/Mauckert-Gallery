@@ -1,0 +1,51 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import {
+  businessInquiryMailto,
+  workInquiryMailto,
+  INQUIRY_EMAIL,
+  PHONE_DISPLAY,
+  PHONE_HREF,
+} from "../lib/contact";
+import type { Lang } from "../i18n/config";
+import { otherLang } from "../i18n/config";
+import { useTranslations } from "../i18n/ui";
+import { path } from "../i18n/paths";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = useTranslations(lang);
+---
+<BaseLayout
+  title={t("contact.title")}
+  description={t("contact.description")}
+  lang={lang}
+  altPath={path("contact", otherLang(lang))}
+>
+  <div class="container">
+    <div class="hero" style="padding:3.5rem 0 2rem;">
+      <p class="eyebrow" style="text-align:center;">{t("contact.eyebrow")}</p>
+      <h1>{t("contact.h1")}</h1>
+      <p class="subtitle">{t("contact.sub")}</p>
+    </div>
+
+    <div class="prose" style="text-align:center;">
+      <p style="font-family:var(--font-serif);font-size:1.5rem;margin:0.5rem 0;">
+        <a href={`mailto:${INQUIRY_EMAIL}`}>{INQUIRY_EMAIL}</a>
+      </p>
+      <p style="font-family:var(--font-serif);font-size:1.3rem;margin:0.5rem 0;color:var(--muted);">
+        <a href={`tel:${PHONE_HREF}`}>{PHONE_DISPLAY[lang]}</a>
+      </p>
+
+      <div class="contact-paths">
+        <a class="btn" href={workInquiryMailto(lang)}>{t("contact.workCta")}</a>
+        <a class="btn btn-ghost" href={businessInquiryMailto(lang)}>{t("contact.businessCta")}</a>
+      </div>
+
+      <p style="margin-top:2.5rem;color:var(--muted);">
+        Mauckert Gallery<br />
+        Schillerstraße 26<br />
+        55413 Weiler bei Bingen{lang === "en" && <>, Germany</>}
+      </p>
+    </div>
+  </div>
+</BaseLayout>

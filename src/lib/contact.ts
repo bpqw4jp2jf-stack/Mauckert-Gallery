@@ -2,17 +2,29 @@
 // so the wording stays consistent across the homepage, the contact page and
 // anywhere else we link an inquiry. Edit the plain strings here — they get
 // URL-encoded automatically.
+//
+// Die englischen Vorlagen tragen einen zweisprachigen Betreff („Enquiry /
+// Anfrage: …"). Der Text kommt auf Englisch bei Ute an, aber sie erkennt im
+// Posteingang sofort, worum es geht.
+import type { Lang } from "../i18n/config";
 
 export const INQUIRY_EMAIL = "s.mauckert@web.de";
+
+export const PHONE_DISPLAY: Record<Lang, string> = {
+  de: "0172 6128239",
+  en: "+49 172 6128239",
+};
+export const PHONE_HREF = "+491726128239";
 
 function mailto(subject: string, body: string): string {
   return `mailto:${INQUIRY_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 /** "Für Unternehmen anfragen" — business / hospitality (B2B) inquiry. */
-export const businessInquiryMailto = mailto(
-  "Anfrage: Kunst für unsere Räume",
-  `Guten Tag Frau Mauckert,
+const businessInquiry: Record<Lang, string> = {
+  de: mailto(
+    "Anfrage: Kunst für unsere Räume",
+    `Guten Tag Frau Mauckert,
 
 wir interessieren uns für Originale von Ihnen für unsere Räume.
 
@@ -29,22 +41,83 @@ Damit Sie uns gut beraten können, ein paar Eckdaten (gern ergänzen oder weglas
 
 Mit freundlichen Grüßen
 `,
-);
+  ),
+  en: mailto(
+    "Enquiry / Anfrage: art for our rooms",
+    `Dear Ms Mauckert,
+
+we are interested in original works of yours for our rooms.
+
+So that you can advise us properly, a few details (please add or leave out as you like):
+
+· Company / building:
+· Type of rooms (e.g. office, reception, hotel, restaurant, winery):
+· Roughly how many works / which wall areas:
+· Style or motifs that would suit us:
+· Timeframe:
+· Interested in: trial hanging / rental / purchase / a series for the building
+
+We would be glad to talk in person.
+
+Kind regards
+`,
+  ),
+};
 
 /** "Werk anfragen" — general inquiry about an artwork (not a specific one). */
-export const workInquiryMailto = mailto(
-  "Anfrage zu einem Werk",
-  `Guten Tag Frau Mauckert,
+const workInquiry: Record<Lang, string> = {
+  de: mailto(
+    "Anfrage zu einem Werk",
+    `Guten Tag Frau Mauckert,
 
 ich interessiere mich für ein Werk aus Ihrer Galerie und habe folgende Frage:
 
 
 Mit freundlichen Grüßen
 `,
-);
+  ),
+  en: mailto(
+    "Enquiry / Anfrage: a work from the gallery",
+    `Dear Ms Mauckert,
+
+I am interested in a work from your gallery and would like to ask:
+
+
+Kind regards
+`,
+  ),
+};
+
+export function businessInquiryMailto(lang: Lang = "de"): string {
+  return businessInquiry[lang];
+}
+
+export function workInquiryMailto(lang: Lang = "de"): string {
+  return workInquiry[lang];
+}
 
 /** "Anfragen" on a specific, available artwork detail page. */
-export function artworkInquiryMailto(opts: { name: string; price: string; url: string }): string {
+export function artworkInquiryMailto(opts: {
+  name: string;
+  price: string;
+  url: string;
+  lang: Lang;
+}): string {
+  if (opts.lang === "en") {
+    return mailto(
+      `Enquiry / Anfrage: ${opts.name}`,
+      `Dear Ms Mauckert,
+
+I am interested in the work “${opts.name}” (${opts.price}) and would like to buy or reserve it.
+
+Could you tell me the next steps (reservation, viewing, shipping or collection)?
+
+Work: ${opts.url}
+
+Kind regards
+`,
+    );
+  }
   return mailto(
     `Anfrage: ${opts.name}`,
     `Guten Tag Frau Mauckert,
@@ -61,7 +134,20 @@ Mit freundlichen Grüßen
 }
 
 /** "Ähnliches Werk anfragen" on a sold artwork detail page. */
-export function similarWorkMailto(opts: { name: string; url: string }): string {
+export function similarWorkMailto(opts: { name: string; url: string; lang: Lang }): string {
+  if (opts.lang === "en") {
+    return mailto(
+      `Enquiry / Anfrage: a work similar to ${opts.name}`,
+      `Dear Ms Mauckert,
+
+the work “${opts.name}” is already sold. Is there a similar work available – or would a commission be possible?
+
+Work: ${opts.url}
+
+Kind regards
+`,
+    );
+  }
   return mailto(
     `Ähnliches Werk gesucht: ${opts.name}`,
     `Guten Tag Frau Mauckert,

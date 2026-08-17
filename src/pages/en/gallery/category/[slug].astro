@@ -1,0 +1,12 @@
+---
+// Englische Fassung. Inhalt und Markup stehen in src/views/ — hier steht nur, welche Sprache.
+import GalleryCategory from "../../../../views/GalleryCategory.astro";
+import { categories } from "../../../../lib/artworks";
+
+export function getStaticPaths() {
+  return categories.map((c) => ({ params: { slug: c.slug }, props: { category: c } }));
+}
+
+const { category } = Astro.props;
+---
+<GalleryCategory lang="en" category={category} />

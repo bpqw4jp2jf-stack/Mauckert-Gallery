@@ -1,0 +1,409 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { businessInquiryMailto, PHONE_DISPLAY, PHONE_HREF } from "../lib/contact";
+import { referenzen } from "../lib/references";
+import type { Lang } from "../i18n/config";
+import { otherLang } from "../i18n/config";
+import { path } from "../i18n/paths";
+import {
+  getBusinessCopy,
+  packagePrices,
+  setupOnceLabel,
+  formatEuro,
+} from "../i18n/content/business";
+
+const { lang } = Astro.props as { lang: Lang };
+const c = getBusinessCopy(lang);
+
+// Preise erst öffentlich zeigen, wenn die Umsatzsteuerfrage geklärt ist
+// (siehe 05_Strategie/B2B/01_Kunst_als_Service.md, Abschnitt 7.2).
+// Auf false setzen = Pakete werden ohne Zahlen ausgespielt, „auf Anfrage".
+const SHOW_PRICES = true;
+
+// Texte und Zahlen liegen getrennt: die Preise gelten für beide Sprachen.
+const pakete = c.packages.map((p, i) => ({
+  ...p,
+  ...packagePrices[i],
+  preis: formatEuro(packagePrices[i].miete, lang),
+  einrichtungLabel: formatEuro(packagePrices[i].einrichtung, lang),
+}));
+const galleryHref = path("gallery", lang);
+
+const serviceLd = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: c.ld.name,
+  serviceType: c.ld.serviceType,
+  description: c.ld.description,
+  provider: { "@type": "Person", name: "Ute Mauckert" },
+  areaServed: ["Bingen am Rhein", "Mainz", "Bad Kreuznach", "Rheingau", "Frankfurt am Main"],
+  audience: { "@type": "BusinessAudience", audienceType: c.ld.audienceType },
+};
+---
+<BaseLayout
+  title={c.metaTitle}
+  description={c.metaDescription}
+  jsonLd={serviceLd}
+  lang={lang}
+  altPath={path("business", otherLang(lang))}
+>
+  <section class="container">
+    <div class="hero u-hero">
+      <p class="eyebrow">{c.eyebrow}</p>
+      <h1>{c.h1}</h1>
+      <p class="u-lede">{c.lede}</p>
+      <div class="u-cta">
+        <a class="btn" href={businessInquiryMailto(lang)}>{c.ctaTrial}</a>
+        <a class="btn btn-ghost" href={`tel:${PHONE_HREF}`}>{PHONE_DISPLAY[lang]}</a>
+      </div>
+    </div>
+
+    <div class="u-refs">
+      <p class="u-refs-label">{c.refsLabel}</p>
+      <ul class="u-refs-list">
+        {referenzen.map((r) => (
+          <li><span class="u-ref-name">{r.name}</span><span class="u-ref-ort">{r.ort}</span></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section-light">
+    <div class="container">
+      <h2 class="u-h2">{c.reasonsTitle}</h2>
+      <div class="u-cards">
+        {c.reasons.map((g) => (
+          <div class="u-card">
+            <h3>{g.titel}</h3>
+            <p>{g.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="u-steps-section">
+    <div class="container">
+      <p class="eyebrow">{c.processEyebrow}</p>
+      <h2 class="u-h2">{c.processTitle}</h2>
+      <ol class="u-steps">
+        {c.steps.map((s, i) => (
+          <li>
+            <span class="u-step-no">{i + 1}</span>
+            <div>
+              <h3>{s.titel}</h3>
+              <p>{s.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="u-steps-note">{c.stepsNote}</p>
+    </div>
+  </section>
+
+  <section class="section-light">
+    <div class="container">
+      <h2 class="u-h2">{c.pricesTitle}</h2>
+      <p class="u-sub">{SHOW_PRICES ? c.pricesSubShown : c.pricesSubHidden}</p>
+
+      <div class="u-pakete">
+        {pakete.map((p) => (
+          <div class={p.hervorgehoben ? "u-paket is-featured" : "u-paket"}>
+            <h3>{p.name}</h3>
+            <p class="u-paket-werke">{p.werke}</p>
+            {SHOW_PRICES ? (
+              <>
+                <p class="u-paket-preis"><strong>{p.preis}</strong><span>{c.perMonth}</span></p>
+                <p class="u-paket-einrichtung">
+                  {c.setup} {p.einrichtungLabel} {setupOnceLabel[lang]}
+                </p>
+              </>
+            ) : (
+              <p class="u-paket-preis"><strong>{c.onRequest}</strong></p>
+            )}
+            <ul>
+              {p.zeilen.map((z) => <li>{z}</li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      <p class="u-inklusive">
+        <strong>{c.includedLabel}</strong> {c.included}
+        {SHOW_PRICES && <><br />{c.vatNote}</>}
+      </p>
+
+      <aside class="u-steuer">
+        <h3>{c.taxTitle}</h3>
+        <p>{c.taxBody}</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="u-wege-section">
+    <div class="container">
+      <h2 class="u-h2">{c.waysTitle}</h2>
+      <div class="u-cards">
+        {c.ways.map((w) => (
+          <div class="u-card u-card-dark">
+            <h3>{w.titel}</h3>
+            <p>{w.text}</p>
+            {w.linkLabel && <a class="u-card-link" href={galleryHref}>{w.linkLabel} →</a>}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="container u-faq-section">
+    <h2 class="u-h2">{c.faqTitle}</h2>
+    <div class="u-faq">
+      {c.faq.map((f) => (
+        <details>
+          <summary>{f.frage}</summary>
+          <p>{f.antwort}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section class="b2b">
+    <div class="container">
+      <h2>{c.closingTitle}</h2>
+      <p class="b2b-body">{c.closingBody}</p>
+      <div class="u-cta">
+        <a class="btn" href={businessInquiryMailto(lang)}>{c.ctaTrial}</a>
+        <a class="btn btn-ghost" href={`tel:${PHONE_HREF}`}>{PHONE_DISPLAY[lang]}</a>
+      </div>
+      <p class="u-signature">{c.signature}</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* ---------- Hero ---------- */
+  .u-hero { padding: 3.5rem 0 2rem; }
+  .u-lede {
+    max-width: 680px;
+    margin: 0 auto 2rem;
+    font-size: 1.12rem;
+    color: var(--muted);
+  }
+  .u-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    justify-content: center;
+  }
+
+  /* ---------- Referenzen ---------- */
+  .u-refs {
+    border-top: 1px solid var(--line);
+    margin: 3.5rem 0 4.5rem;
+    padding-top: 2rem;
+    text-align: center;
+  }
+  .u-refs-label {
+    color: var(--clay);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.72rem;
+    margin-bottom: 1.25rem;
+  }
+  .u-refs-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem 3rem;
+  }
+  .u-refs-list li { display: flex; flex-direction: column; gap: 0.15rem; }
+  .u-ref-name { font-family: var(--font-serif); font-size: 1.25rem; }
+  .u-ref-ort { font-size: 0.78rem; color: var(--muted); letter-spacing: 0.06em; }
+
+  /* ---------- Überschriften & Karten ---------- */
+  .u-h2 { text-align: center; margin-bottom: 0.75rem; }
+  .u-sub {
+    text-align: center;
+    max-width: 620px;
+    margin: 0 auto 3rem;
+    color: rgba(18, 25, 32, 0.7);
+  }
+  .u-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+  .u-card h3 { font-size: 1.35rem; margin-bottom: 0.5rem; }
+  .u-card p { margin: 0; }
+  .u-card-dark h3 { color: var(--cream); }
+  .u-card-dark p { color: var(--muted); }
+  .u-card-link {
+    display: inline-block;
+    margin-top: 0.85rem;
+    color: var(--clay);
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+  }
+  .u-card-link:hover { color: var(--cream); }
+
+  /* ---------- Ablauf ---------- */
+  .u-steps-section { padding: 5rem 0; }
+  .u-steps {
+    list-style: none;
+    counter-reset: none;
+    margin: 3rem auto 0;
+    padding: 0;
+    max-width: 760px;
+    display: grid;
+    gap: 2.25rem;
+  }
+  .u-steps li { display: flex; gap: 1.5rem; align-items: flex-start; }
+  .u-step-no {
+    flex: 0 0 auto;
+    width: 2.75rem;
+    height: 2.75rem;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    color: var(--clay);
+  }
+  .u-steps h3 { font-size: 1.3rem; margin-bottom: 0.35rem; }
+  .u-steps p { margin: 0; color: var(--muted); }
+  .u-steps-note {
+    max-width: 760px;
+    margin: 2.5rem auto 0;
+    padding-left: 4.25rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  /* ---------- Pakete ---------- */
+  .u-pakete {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .u-paket {
+    border: 1px solid rgba(18, 25, 32, 0.15);
+    background: #fff;
+    padding: 2rem 1.75rem;
+    text-align: center;
+  }
+  .u-paket.is-featured {
+    border-color: var(--clay);
+    border-width: 2px;
+  }
+  .u-paket h3 { font-size: 1.6rem; margin-bottom: 0.25rem; }
+  .u-paket-werke {
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(18, 25, 32, 0.55) !important;
+    margin-bottom: 1.5rem;
+  }
+  .u-paket-preis { margin-bottom: 0.25rem; }
+  .u-paket-preis strong {
+    font-family: var(--font-serif);
+    font-size: 2.4rem;
+    font-weight: 500;
+  }
+  .u-paket-preis span { color: rgba(18, 25, 32, 0.6); }
+  .u-paket-einrichtung {
+    font-size: 0.85rem;
+    color: rgba(18, 25, 32, 0.55) !important;
+    margin-bottom: 1.5rem;
+  }
+  .u-paket ul {
+    list-style: none;
+    margin: 0;
+    padding: 1.5rem 0 0;
+    border-top: 1px solid rgba(18, 25, 32, 0.1);
+    display: grid;
+    gap: 0.6rem;
+    font-size: 0.95rem;
+    text-align: left;
+  }
+  .u-paket li { padding-left: 1.25rem; position: relative; line-height: 1.5; }
+  .u-paket li::before {
+    content: "·";
+    position: absolute;
+    left: 0.35rem;
+    color: var(--clay);
+    font-weight: 700;
+  }
+  .u-inklusive {
+    max-width: 720px;
+    margin: 0 auto 3rem;
+    text-align: center;
+    font-size: 0.95rem;
+    color: rgba(18, 25, 32, 0.75) !important;
+  }
+
+  /* ---------- Steuer-Kasten ---------- */
+  .u-steuer {
+    max-width: 720px;
+    margin: 0 auto;
+    border-left: 3px solid var(--clay);
+    background: rgba(185, 130, 114, 0.07);
+    padding: 1.5rem 1.75rem;
+  }
+  .u-steuer h3 { font-size: 1.2rem; margin-bottom: 0.4rem; }
+  .u-steuer p { margin: 0; font-size: 0.97rem; }
+
+  /* ---------- Weitere Wege ---------- */
+  .u-wege-section { padding: 5rem 0; border-top: 1px solid var(--line); }
+
+  /* ---------- FAQ ---------- */
+  .u-faq-section { padding: 1rem 0 5rem; }
+  .u-faq { max-width: 760px; margin: 2.5rem auto 0; }
+  .u-faq details { border-bottom: 1px solid var(--line); }
+  .u-faq summary {
+    cursor: pointer;
+    padding: 1.15rem 0;
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+  .u-faq summary::-webkit-details-marker { display: none; }
+  .u-faq summary::after {
+    content: "+";
+    color: var(--clay);
+    font-size: 1.4rem;
+    line-height: 1;
+    flex: 0 0 auto;
+  }
+  .u-faq details[open] summary::after { content: "–"; }
+  .u-faq summary:hover { color: var(--clay); }
+  .u-faq details p {
+    margin: 0 0 1.35rem;
+    color: var(--muted);
+    max-width: 62ch;
+  }
+
+  /* ---------- Abschluss ---------- */
+  /* Ghost-Button auf Cream regelt global.css (.b2b .btn.btn-ghost) */
+  .b2b .u-cta { margin-bottom: 2rem; }
+  .u-signature {
+    font-size: 0.85rem;
+    color: rgba(18, 25, 32, 0.6) !important;
+    margin: 0;
+  }
+
+  @media (max-width: 640px) {
+    .u-steps li { gap: 1rem; }
+    .u-steps-note { padding-left: 0; }
+    .u-refs-list { gap: 1.25rem 2rem; }
+  }
+</style>

@@ -1,8 +1,14 @@
 ---
 import { getArtworkBySlug, primaryImage, thumbImage, aspectRatio, imageSize } from "../lib/artworks";
 import featuredData from "../../data/featured.json";
+import type { Lang } from "../i18n/config";
+import { useTranslations } from "../i18n/ui";
+import { artworkPath, path } from "../i18n/paths";
 
 interface FeaturedEntry { slug: string; tag: string; sold?: boolean }
+
+const { lang = "de" } = Astro.props as { lang?: Lang };
+const t = useTranslations(lang);
 
 // One work, chosen at build time. The previous version shipped all ten
 // masterpieces with loading="eager" (~5 MB) and then deleted seven of them from
@@ -10,7 +16,9 @@ interface FeaturedEntry { slug: string; tag: string; sold?: boolean }
 const masterpieces = (featuredData as FeaturedEntry[])
   .filter((f) => f.tag === "Masterpiece" && !f.sold)
   .map((f) => ({ ...f, artwork: getArtworkBySlug(f.slug)! }))
-  .filter((f) => f.artwork);
+  // Verkaufte und nicht verkäufliche Werke taugen nicht als Aushängeschild:
+  // der Hero ist das erste, was ein Kunde sieht — er soll kaufbar sein.
+  .filter((f) => f.artwork && f.artwork.in_stock !== false && !f.artwork.not_for_sale);
 
 // Landscape works carry a wide stage best; portraits would leave deep margins.
 const landscape = masterpieces.filter((f) => (aspectRatio(f.artwork) ?? 0) > 1.05);
@@ -33,17 +41,13 @@ const size = imageSize(art);
       <span class="hw-name">MAUCKERT</span>
       <span class="hw-sub">GALLERY</span>
     </h1>
-    <p class="hero-claim">Klassisch geschult, vor Ort gemalt</p>
-    <p class="hero-sub">
-      Ich bin Ute Mauckert, Malerin und Zeichnerin aus dem Rheintal. Am liebsten
-      arbeite ich draußen – dort, wo Licht und Wetter mitreden. Jedes Bild ein
-      Original, keins zweimal.
-    </p>
+    <p class="hero-claim">{t("claim")}</p>
+    <p class="hero-sub">{t("hero.intro")}</p>
 
-    <a class="hero-art" href={`/galerie/${art.slug}/`}>
+    <a class="hero-art" href={artworkPath(art.slug, lang)}>
       <img
         src={full}
-        alt={`${art.name} von Ute Mauckert`}
+        alt={t("artwork.alt", { name: art.name, cat: "" })}
         width={size?.width}
         height={size?.height}
         loading="eager"
@@ -54,7 +58,7 @@ const size = imageSize(art);
     </a>
 
     <div class="hero-cta">
-      <a class="btn" href="/galerie/">Galerie ansehen</a>
+      <a class="btn" href={path("gallery", lang)}>{t("hero.cta")}</a>
     </div>
   </div>
 </section>

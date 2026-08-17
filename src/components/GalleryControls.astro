@@ -2,25 +2,36 @@
 // Client-side filter ("nur verfügbare") + sort for any page that renders a
 // `.grid-artworks` of `.artwork-card` items (gallery index + category pages).
 // Reads data-available / data-price / data-title off the cards.
-const { total } = Astro.props as { total: number };
+//
+// Die Zähl- und Sortiertexte gibt das Skript zur Laufzeit aus, deshalb reisen
+// sie über data-Attribute mit — so bleibt der Zähler in der Sprache der Seite.
+import type { Lang } from "../i18n/config";
+import { useTranslations, workCount } from "../i18n/ui";
+
+const { total, lang = "de" } = Astro.props as { total: number; lang?: Lang };
+const t = useTranslations(lang);
 ---
-<div class="gallery-controls">
+<div
+  class="gallery-controls"
+  data-word-one={t("count.work")}
+  data-word-many={t("count.works")}
+>
   <label class="gc-toggle">
     <input type="checkbox" id="gc-available" />
-    <span>Nur verfügbare</span>
+    <span>{t("controls.availableOnly")}</span>
   </label>
 
   <label class="gc-sort">
-    <span class="gc-sort-label">Sortieren</span>
+    <span class="gc-sort-label">{t("controls.sort")}</span>
     <select id="gc-sort">
-      <option value="default">Standard</option>
-      <option value="price-asc">Preis: aufsteigend</option>
-      <option value="price-desc">Preis: absteigend</option>
-      <option value="title">Titel: A–Z</option>
+      <option value="default">{t("controls.sortDefault")}</option>
+      <option value="price-asc">{t("controls.sortPriceAsc")}</option>
+      <option value="price-desc">{t("controls.sortPriceDesc")}</option>
+      <option value="title">{t("controls.sortTitle")}</option>
     </select>
   </label>
 
-  <span class="gc-count" id="gc-count">{total} Werke</span>
+  <span class="gc-count" id="gc-count">{workCount(total, lang)}</span>
 </div>
 
 <script is:inline>
@@ -30,7 +41,14 @@ const { total } = Astro.props as { total: number };
     const availBox = document.getElementById("gc-available");
     const sortSel = document.getElementById("gc-sort");
     const countEl = document.getElementById("gc-count");
+    const controls = document.querySelector(".gallery-controls");
     if (!grid || !availBox || !sortSel) return;
+
+    // Werktitel sind deutsch, auch auf /en/ — nach deutscher Collation
+    // sortieren, damit Umlaute dort landen, wo man sie erwartet.
+    const collator = new Intl.Collator("de");
+    const wordOne = controls?.dataset.wordOne || "Werk";
+    const wordMany = controls?.dataset.wordMany || "Werke";
 
     const cards = Array.from(grid.querySelectorAll(".artwork-card"));
     const original = cards.slice(); // remember the default order
@@ -47,7 +65,7 @@ const { total } = Astro.props as { total: number };
       let ordered = original.slice();
       if (sort === "title") {
         ordered.sort((a, b) =>
-          (a.dataset.title || "").localeCompare(b.dataset.title || "", "de"),
+          collator.compare(a.dataset.title || "", b.dataset.title || ""),
         );
       } else if (sort === "price-asc" || sort === "price-desc") {
         ordered.sort((a, b) => {
@@ -69,7 +87,7 @@ const { total } = Astro.props as { total: number };
         c.style.display = hide ? "none" : "";
         if (!hide) shown++;
       });
-      if (countEl) countEl.textContent = `${shown} ${shown === 1 ? "Werk" : "Werke"}`;
+      if (countEl) countEl.textContent = `${shown} ${shown === 1 ? wordOne : wordMany}`;
     }
 
     availBox.addEventListener("change", apply);

@@ -1,0 +1,40 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import type { Lang } from "../i18n/config";
+import { otherLang } from "../i18n/config";
+import { useTranslations } from "../i18n/ui";
+import { path } from "../i18n/paths";
+import { getVita } from "../i18n/content/vita";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = useTranslations(lang);
+const { paragraphs, timeline } = getVita(lang);
+---
+<BaseLayout
+  title={t("about.title")}
+  description={t("about.description")}
+  lang={lang}
+  altPath={path("about", otherLang(lang))}
+>
+  <div class="container">
+    <div class="hero" style="padding:3.5rem 0 1.5rem;">
+      <p class="eyebrow" style="text-align:center;">{t("about.eyebrow")}</p>
+      <h1>Ute Mauckert</h1>
+    </div>
+    <div class="prose">
+      {paragraphs.map((p) => <p>{p}</p>)}
+    </div>
+
+    <div class="timeline">
+      <h2 class="section-title">{t("about.timelineTitle")}</h2>
+      <ul class="timeline-list">
+        {timeline.map((entry) => (
+          <li class={entry.highlight ? "highlight" : ""}>
+            <span class="t-date">{entry.date}</span>
+            <span class="t-event">{entry.event}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</BaseLayout>

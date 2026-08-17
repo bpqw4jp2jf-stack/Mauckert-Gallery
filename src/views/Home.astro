@@ -1,0 +1,126 @@
+---
+// Startseite. Der Körper steht hier nur einmal; src/pages/index.astro und
+// src/pages/en/index.astro reichen bloß die Sprache herein.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ArtworkCard from "../components/ArtworkCard.astro";
+import HeroMasterpieces from "../components/HeroMasterpieces.astro";
+import { getArtworkBySlug } from "../lib/artworks";
+import { upcoming, latestPast } from "../lib/exhibitions";
+import { businessInquiryMailto } from "../lib/contact";
+import { referenzen } from "../lib/references";
+import { techniquesWithCounts } from "../lib/techniques";
+import type { Lang } from "../i18n/config";
+import { otherLang } from "../i18n/config";
+import { useTranslations } from "../i18n/ui";
+import { categoryPath, exhibitionPath, path } from "../i18n/paths";
+import { localizeExhibition } from "../i18n/content/exhibitions";
+import featuredData from "../../data/featured.json";
+import sketchbook from "../../data/sketchbook.json";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = useTranslations(lang);
+
+interface FeaturedEntry { slug: string; tag: string; sold?: boolean }
+// Nur die drei Masterpieces — die Startseite führt in die Galerie, sie ersetzt
+// sie nicht.
+const masterpieces = (featuredData as FeaturedEntry[])
+  .filter((f) => f.tag === "Masterpiece")
+  .map((f) => ({ ...f, artwork: getArtworkBySlug(f.slug) }))
+  .filter((f) => f.artwork)
+  .slice(0, 3);
+// Läuft gerade nichts, zeigt die Startseite die letzte Ausstellung — als
+// Rückblick beschriftet, nicht als "aktuell". Eine leere Stelle wäre schlechter
+// als ein ehrlicher Rückblick.
+const running = upcoming();
+const nextRaw = running ?? latestPast();
+const next = nextRaw ? localizeExhibition(nextRaw, lang) : undefined;
+const exhibitionLabel = running ? t("home.exhibitionCurrent") : t("home.exhibitionLatest");
+const techniques = techniquesWithCounts(lang);
+const sketchbookCount = (sketchbook as unknown[]).length;
+---
+<BaseLayout
+  title={t("home.title")}
+  lang={lang}
+  altPath={path("home", otherLang(lang))}
+  bodyClass="page-home"
+  intro
+>
+  <HeroMasterpieces lang={lang} />
+
+  {next && (
+    <section class="upcoming">
+      <div class="container reveal">
+        <p class="eyebrow">{exhibitionLabel}</p>
+        <h2>{next.title}</h2>
+        <p class="upcoming-meta">{next.subtitle} · {next.location} · {next.date_label}</p>
+        <p class="upcoming-body">{next.description}</p>
+        <a class="btn" href={exhibitionPath(next.slug, lang)}>{t("home.exhibitionCta")}</a>
+      </div>
+    </section>
+  )}
+
+  <section class="featured-works">
+    <div class="container reveal">
+      <div class="section-header">
+        <h2 class="section-title">{t("home.featuredTitle")}</h2>
+        <a href={path("gallery", lang)} class="section-link">{t("home.featuredAll")}</a>
+      </div>
+      <div class="grid-artworks">
+        {masterpieces.map((f) => (
+          <ArtworkCard artwork={f.artwork!} badge="Masterpiece" sold={!!f.sold} lang={lang} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="techniques">
+    <div class="container reveal">
+      <h2 class="section-title">{t("home.techniquesTitle")}</h2>
+      <ul class="technique-row">
+        {techniques.map((tech) => (
+          <li>
+            <a href={categoryPath(tech.slug, lang)}>
+              <span class="tr-title">{tech.title}</span>
+              <span class="tr-count">
+                {tech.count} {tech.count === 1 ? t("count.work") : t("count.works")}
+              </span>
+            </a>
+          </li>
+        ))}
+        <li>
+          <a href={path("sketchbook", lang)}>
+            <span class="tr-title">{t("nav.sketchbook")}</span>
+            <span class="tr-count">{t("count.sheets", { count: sketchbookCount })}</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="trust">
+    <div class="container reveal">
+      <p class="trust-label">{t("home.trustLabel")}</p>
+      <ul class="trust-list">
+        {referenzen.map((r) => (
+          <li>
+            <span class="trust-name">{r.name}</span>
+            <span class="trust-ort">{r.ort}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="b2b">
+    <div class="container reveal">
+      <p class="eyebrow">{t("home.b2bEyebrow")}</p>
+      <h2>{t("home.b2bTitle")}</h2>
+      <p class="b2b-body">{t("home.b2bBody")}</p>
+      <div class="b2b-cta">
+        <a class="btn" href={path("business", lang)}>{t("home.b2bCta")}</a>
+        <a class="btn btn-ghost" href={businessInquiryMailto(lang)}>{t("home.b2bCtaDirect")}</a>
+      </div>
+    </div>
+  </section>
+
+</BaseLayout>

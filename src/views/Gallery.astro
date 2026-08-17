@@ -1,0 +1,40 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ArtworkCard from "../components/ArtworkCard.astro";
+import GalleryControls from "../components/GalleryControls.astro";
+import { artworks, localizedCategories } from "../lib/artworks";
+import type { Lang } from "../i18n/config";
+import { otherLang } from "../i18n/config";
+import { useTranslations, workCount } from "../i18n/ui";
+import { categoryPath, path } from "../i18n/paths";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = useTranslations(lang);
+const categories = localizedCategories(lang);
+---
+<BaseLayout
+  title={t("gallery.title")}
+  description={t("gallery.description")}
+  lang={lang}
+  altPath={path("gallery", otherLang(lang))}
+>
+  <div class="container">
+    <div class="hero" style="padding:3rem 0 1rem;">
+      <h1>{t("gallery.h1")}</h1>
+      <p class="subtitle">{workCount(artworks.length, lang)}</p>
+    </div>
+
+    <nav class="filter-bar">
+      <a href={path("gallery", lang)} class="active">{t("gallery.all")}</a>
+      {categories.map((c) => (
+        <a href={categoryPath(c.slug, lang)}>{c.name}</a>
+      ))}
+    </nav>
+
+    <GalleryControls total={artworks.length} lang={lang} />
+
+    <div class="grid-artworks">
+      {artworks.map((a) => <ArtworkCard artwork={a} lang={lang} />)}
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,194 @@
+---
+// Impressum / Imprint.
+//
+// Die deutsche Fassung ist die rechtlich maßgebliche (§ 5 DDG). Die englische
+// ist eine Lesehilfe und sagt das auch — mit Link auf das Original.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { INQUIRY_EMAIL, PHONE_DISPLAY, PHONE_HREF } from "../lib/contact";
+import type { Lang } from "../i18n/config";
+import { otherLang } from "../i18n/config";
+import { useTranslations } from "../i18n/ui";
+import { path } from "../i18n/paths";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = useTranslations(lang);
+---
+<BaseLayout
+  title={t("legal.imprintTitle")}
+  lang={lang}
+  altPath={path("imprint", otherLang(lang))}
+>
+  <div class="container">
+    <div class="hero" style="padding:3.5rem 0 1.5rem;">
+      <h1>{t("legal.imprintH1")}</h1>
+    </div>
+    <div class="prose">
+      {lang === "en" && (
+        <p class="legal-note">
+          {t("legal.bindingNote")}{" "}
+          <a href={path("imprint", "de")} hreflang="de">{t("legal.bindingLink")}</a>
+        </p>
+      )}
+
+      {lang === "de" ? (
+        <>
+          <h2>Angaben gemäß § 5 DDG</h2>
+          <p>
+            Mauckert Gallery<br />
+            Inhaberin: Ute Mauckert<br />
+            Schillerstraße 26<br />
+            55413 Weiler bei Bingen
+          </p>
+
+          <h2>Kontakt</h2>
+          <p>
+            Telefon: <a href={`tel:${PHONE_HREF}`}>{PHONE_DISPLAY.de}</a><br />
+            E-Mail: <a href={`mailto:${INQUIRY_EMAIL}`}>{INQUIRY_EMAIL}</a>
+          </p>
+
+          <h2>Umsatzsteuer-ID</h2>
+          <p>
+            Umsatzsteuer-Identifikationsnummer gemäß § 27 a Umsatzsteuergesetz:<br />
+            DE365265589
+          </p>
+
+          <h2>Verbraucherstreitbeilegung</h2>
+          <p>
+            Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer
+            Verbraucherschlichtungsstelle teilzunehmen.
+          </p>
+
+          <h2>Haftung für Inhalte</h2>
+          <p>
+            Als Diensteanbieter sind wir gemäß § 7 Abs. 1 DDG für eigene Inhalte auf diesen Seiten
+            nach den allgemeinen Gesetzen verantwortlich. Nach §§ 8 bis 10 DDG sind wir als
+            Diensteanbieter jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde
+            Informationen zu überwachen oder nach Umständen zu forschen, die auf eine
+            rechtswidrige Tätigkeit hinweisen.
+          </p>
+          <p>
+            Verpflichtungen zur Entfernung oder Sperrung der Nutzung von Informationen nach den
+            allgemeinen Gesetzen bleiben hiervon unberührt. Eine diesbezügliche Haftung ist jedoch
+            erst ab dem Zeitpunkt der Kenntnis einer konkreten Rechtsverletzung möglich. Bei
+            Bekanntwerden von entsprechenden Rechtsverletzungen werden wir diese Inhalte umgehend
+            entfernen.
+          </p>
+
+          <h2>Haftung für Links</h2>
+          <p>
+            Unser Angebot enthält Links zu externen Websites Dritter, auf deren Inhalte wir keinen
+            Einfluss haben. Deshalb können wir für diese fremden Inhalte auch keine Gewähr übernehmen.
+            Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter oder Betreiber
+            der Seiten verantwortlich. Die verlinkten Seiten wurden zum Zeitpunkt der Verlinkung auf
+            mögliche Rechtsverstöße überprüft. Rechtswidrige Inhalte waren zum Zeitpunkt der
+            Verlinkung nicht erkennbar.
+          </p>
+          <p>
+            Eine permanente inhaltliche Kontrolle der verlinkten Seiten ist jedoch ohne konkrete
+            Anhaltspunkte einer Rechtsverletzung nicht zumutbar. Bei Bekanntwerden von
+            Rechtsverletzungen werden wir derartige Links umgehend entfernen.
+          </p>
+
+          <h2>Urheberrecht</h2>
+          <p>
+            Die durch die Seitenbetreiber erstellten Inhalte und Werke auf diesen Seiten unterliegen
+            dem deutschen Urheberrecht. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art
+            der Verwertung außerhalb der Grenzen des Urheberrechtes bedürfen der schriftlichen
+            Zustimmung des jeweiligen Autors bzw. Erstellers. Downloads und Kopien dieser Seite sind
+            nur für den privaten, nicht kommerziellen Gebrauch gestattet.
+          </p>
+          <p>
+            Soweit die Inhalte auf dieser Seite nicht vom Betreiber erstellt wurden, werden die
+            Urheberrechte Dritter beachtet. Insbesondere werden Inhalte Dritter als solche
+            gekennzeichnet. Sollten Sie trotzdem auf eine Urheberrechtsverletzung aufmerksam werden,
+            bitten wir um einen entsprechenden Hinweis. Bei Bekanntwerden von Rechtsverletzungen
+            werden wir derartige Inhalte umgehend entfernen.
+          </p>
+        </>
+      ) : (
+        <>
+          <h2>Information pursuant to § 5 DDG (German Digital Services Act)</h2>
+          <p>
+            Mauckert Gallery<br />
+            Owner: Ute Mauckert<br />
+            Schillerstraße 26<br />
+            55413 Weiler bei Bingen, Germany
+          </p>
+
+          <h2>Contact</h2>
+          <p>
+            Telephone: <a href={`tel:${PHONE_HREF}`}>{PHONE_DISPLAY.en}</a><br />
+            E-mail: <a href={`mailto:${INQUIRY_EMAIL}`}>{INQUIRY_EMAIL}</a>
+          </p>
+
+          <h2>VAT identification number</h2>
+          <p>
+            VAT identification number pursuant to § 27 a of the German VAT Act:<br />
+            DE365265589
+          </p>
+
+          <h2>Consumer dispute resolution</h2>
+          <p>
+            We are neither willing nor obliged to take part in dispute resolution proceedings
+            before a consumer arbitration body.
+          </p>
+
+          <h2>Liability for content</h2>
+          <p>
+            As a service provider we are responsible for our own content on these pages under
+            general law, in accordance with § 7 (1) DDG. Under §§ 8 to 10 DDG, however, we are
+            not obliged as a service provider to monitor third-party information transmitted or
+            stored here, or to investigate circumstances that indicate unlawful activity.
+          </p>
+          <p>
+            Obligations to remove or block the use of information under general law remain
+            unaffected by this. Liability in this respect is, however, only possible from the
+            point in time at which we become aware of a specific infringement. Should we become
+            aware of any such infringement, we will remove the content in question without delay.
+          </p>
+
+          <h2>Liability for links</h2>
+          <p>
+            Our pages contain links to external third-party websites over whose content we have
+            no influence. We therefore cannot accept any responsibility for that third-party
+            content. Responsibility for the content of linked pages always rests with their
+            respective provider or operator. The linked pages were checked for possible legal
+            infringements at the time of linking. No unlawful content was apparent at that time.
+          </p>
+          <p>
+            Permanent monitoring of the content of linked pages is not reasonable without
+            concrete indications of an infringement. Should we become aware of any infringement,
+            we will remove such links without delay.
+          </p>
+
+          <h2>Copyright</h2>
+          <p>
+            The content and works created by the site operator on these pages are subject to
+            German copyright law. Reproduction, editing, distribution and any form of
+            exploitation beyond the limits of copyright require the written consent of the
+            respective author or creator. Downloads and copies of this site are permitted for
+            private, non-commercial use only.
+          </p>
+          <p>
+            Where the content on this site was not created by the operator, the copyright of
+            third parties is respected. In particular, third-party content is marked as such.
+            Should you nevertheless become aware of a copyright infringement, please let us know.
+            Should we become aware of any infringement, we will remove such content without delay.
+          </p>
+        </>
+      )}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  /* Hinweis auf die verbindliche deutsche Fassung. */
+  .legal-note {
+    border-left: 3px solid var(--clay);
+    padding: 0.75rem 1rem;
+    margin-bottom: 2rem;
+    font-size: 0.92rem;
+    font-style: italic;
+    color: var(--muted);
+  }
+</style>

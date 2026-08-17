@@ -1,24 +1,39 @@
 ---
 import type { Artwork } from "../lib/artworks";
-import { thumbImage, formatPrice, imageSize } from "../lib/artworks";
+import {
+  thumbImage,
+  formatPrice,
+  imageSize,
+  statusLabel,
+  artworkCategories,
+} from "../lib/artworks";
+import type { Lang } from "../i18n/config";
+import { useTranslations } from "../i18n/ui";
+import { artworkPath } from "../i18n/paths";
 
 interface Props {
   artwork: Artwork;
   badge?: string | null;
   sold?: boolean;
+  lang?: Lang;
 }
-const { artwork, badge = null, sold = false } = Astro.props;
+const { artwork, badge = null, sold = false, lang = "de" } = Astro.props;
+const t = useTranslations(lang);
 // A work counts as sold if explicitly flagged OR marked out of stock in the data.
 const isSold = sold || artwork.in_stock === false;
 // Privatbesitz ist nicht kaufbar, aber auch nicht verkauft — eigener Text.
-const statusLabel = artwork.not_for_sale ? "Privatbesitz" : "Verkauft";
+const status = statusLabel(artwork, lang);
 const img = thumbImage(artwork);
 const size = imageSize(artwork);
-const altText = `${artwork.name}${artwork.categories.length ? ` – ${artwork.categories.join(", ")}` : ""} von Ute Mauckert`;
+const cats = artworkCategories(artwork, lang);
+const altText = t("artwork.alt", {
+  name: artwork.name,
+  cat: cats.length ? ` – ${cats.join(", ")}` : "",
+});
 ---
 <a
   class="artwork-card"
-  href={`/galerie/${artwork.slug}/`}
+  href={artworkPath(artwork.slug, lang)}
   data-available={(!isSold).toString()}
   data-price={artwork.price ?? ""}
   data-title={artwork.name}
@@ -35,10 +50,10 @@ const altText = `${artwork.name}${artwork.categories.length ? ` – ${artwork.ca
       />
     )}
     {badge && <span class={`badge${isSold ? " badge-sold" : ""}`}>{badge}</span>}
-    {isSold && !badge && <span class="badge badge-sold">{statusLabel}</span>}
+    {isSold && !badge && <span class="badge badge-sold">{status}</span>}
   </div>
   <div class="meta">
     <span class="title">{artwork.name}</span>
-    <span class="price">{isSold ? statusLabel : formatPrice(artwork)}</span>
+    <span class="price">{isSold ? status : formatPrice(artwork, lang)}</span>
   </div>
 </a>

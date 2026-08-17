@@ -1,0 +1,159 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import type { Exhibition } from "../lib/exhibitions";
+import { isRunning } from "../lib/exhibitions";
+import type { Lang } from "../i18n/config";
+import { otherLang } from "../i18n/config";
+import { useTranslations } from "../i18n/ui";
+import { exhibitionPath, path } from "../i18n/paths";
+import { localizeExhibition } from "../i18n/content/exhibitions";
+
+const { lang, exhibition } = Astro.props as { lang: Lang; exhibition: Exhibition };
+const t = useTranslations(lang);
+const e = localizeExhibition(exhibition, lang);
+// Drop the generated logo placeholder ("poster-preview") from the impressions.
+const gallery = (e.images ?? []).filter((src: string) => !/poster-preview/i.test(src));
+const heroImage = e.cover || gallery[0] || null;
+const ogImage = e.cover || gallery[0] || "/og-image.jpg";
+
+const eventLd = {
+  "@context": "https://schema.org",
+  "@type": "ExhibitionEvent",
+  name: e.title,
+  description: e.description,
+  ...(e.start ? { startDate: e.start } : {}),
+  ...(e.end ? { endDate: e.end } : {}),
+  ...(e.location ? { location: { "@type": "Place", name: e.location } } : {}),
+  ...(ogImage ? { image: new URL(ogImage, Astro.site).toString() } : {}),
+  performer: { "@type": "Person", name: "Ute Mauckert" },
+  organizer: { "@type": "Organization", name: "Mauckert Gallery" },
+};
+---
+<BaseLayout
+  title={`${e.title} – Mauckert Gallery`}
+  description={`${e.title} – ${e.subtitle ? e.subtitle + ", " : ""}${e.location} (${e.date_label}). ${e.description}`.slice(0, 300)}
+  type="article"
+  image={ogImage}
+  jsonLd={eventLd}
+  lang={lang}
+  altPath={exhibitionPath(e.slug, otherLang(lang))}
+>
+  <div class="container">
+    <div class="exhibition-detail-head">
+      <p class="eyebrow">
+        {isRunning(e) ? t("exhibitions.current") : t("exhibitions.archive")} · {e.date_label}
+      </p>
+      <h1>{e.title}</h1>
+      <p class="ex-sub">{e.subtitle}</p>
+      <p class="ex-loc">{e.location}</p>
+    </div>
+
+    {heroImage && (
+      <div class="exhibition-hero">
+        <img src={heroImage} alt={`${e.title} – ${e.location}`} loading="eager" decoding="async" />
+      </div>
+    )}
+
+    <div class="prose">
+      <p>{e.description}</p>
+    </div>
+
+    {e.press && (
+      <article class="press-article" lang="de">
+        <p class="eyebrow">{t("exhibition.press")} · {e.press.outlet}</p>
+        {/* Der Beitrag ist ein wörtlicher Zeitungstext. Auf /en/ steht er im
+            Original, mit Hinweis — eine Übersetzung als Zitat auszugeben wäre
+            ein anderer Text als der gedruckte. */}
+        {lang !== "de" && (
+          <p class="press-original" lang="en">{t("exhibition.pressOriginal")}</p>
+        )}
+        <h2>{e.press.headline}</h2>
+        <p class="press-byline">{e.press.byline} · {e.press.date_label}</p>
+        {e.press.body.map((para: string) => <p>{para}</p>)}
+        <blockquote class="pullquote">{e.press.quote}</blockquote>
+      </article>
+    )}
+
+    {gallery.length > 0 && (
+      <section class="exhibition-gallery">
+        <h2 class="section-title">{t("exhibition.impressions")}</h2>
+        <div class="gallery-grid" id="ex-grid">
+          {gallery.map((src: string, i: number) => (
+            <button
+              type="button"
+              class="gallery-item"
+              data-index={i}
+              aria-label={t("exhibition.impressionEnlarge", { title: e.title, n: i + 1 })}
+            >
+              <img src={src} alt={`${e.title} – ${t("exhibition.impression")} ${i + 1}`} loading="lazy" />
+            </button>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <p style="margin-top:3rem;">
+      <a href={path("exhibitions", lang)} style="color:var(--muted);">{t("exhibition.all")}</a>
+    </p>
+  </div>
+
+  {gallery.length > 0 && (
+    <div class="lightbox" id="ex-lightbox" hidden>
+      <button class="lightbox-close" id="ex-close" aria-label={t("media.close")}>×</button>
+      <button class="lightbox-nav prev" id="ex-prev" aria-label={t("media.prev")}>‹</button>
+      <img id="ex-lb-img" alt="" />
+      <button class="lightbox-nav next" id="ex-next" aria-label={t("media.next")}>›</button>
+      <div class="lightbox-caption" id="ex-lb-caption"></div>
+    </div>
+
+    <script is:inline define:vars={{ gallery, title: e.title, impression: t("exhibition.impression") }}>
+      (() => {
+        const imgs = gallery;
+        if (!imgs.length) return;
+        let idx = 0;
+        const lb = document.getElementById("ex-lightbox");
+        const lbImg = document.getElementById("ex-lb-img");
+        const lbCap = document.getElementById("ex-lb-caption");
+        const items = Array.from(document.querySelectorAll("#ex-grid .gallery-item"));
+
+        function show(i) {
+          idx = (i + imgs.length) % imgs.length;
+          lbImg.src = imgs[idx];
+          lbImg.alt = `${title} – ${impression} ${idx + 1}`;
+          lbCap.textContent = `${idx + 1} / ${imgs.length}`;
+        }
+        function open(i) {
+          show(i);
+          lb.removeAttribute("hidden");
+          document.body.style.overflow = "hidden";
+        }
+        function close() {
+          lb.setAttribute("hidden", "");
+          document.body.style.overflow = "";
+        }
+
+        items.forEach((el) => el.addEventListener("click", () => open(Number(el.dataset.index))));
+        document.getElementById("ex-close")?.addEventListener("click", close);
+        document.getElementById("ex-prev")?.addEventListener("click", () => show(idx - 1));
+        document.getElementById("ex-next")?.addEventListener("click", () => show(idx + 1));
+        lb.addEventListener("click", (e) => { if (e.target === lb) close(); });
+        document.addEventListener("keydown", (e) => {
+          if (lb.hasAttribute("hidden")) return;
+          if (e.key === "ArrowLeft") show(idx - 1);
+          if (e.key === "ArrowRight") show(idx + 1);
+          if (e.key === "Escape") close();
+        });
+      })();
+    </script>
+  )}
+</BaseLayout>
+
+<style>
+  /* Hinweis über einem deutschen Presseartikel auf der englischen Seite. */
+  .press-original {
+    font-size: 0.85rem;
+    font-style: italic;
+    color: var(--muted);
+    margin: 0 0 0.75rem;
+  }
+</style>

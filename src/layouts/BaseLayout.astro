@@ -4,6 +4,10 @@ import "@fontsource/cormorant-garamond/500.css";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "../styles/global.css";
+import type { Lang } from "../i18n/config";
+import { htmlLang, langLabel, langName, ogLocale, otherLang } from "../i18n/config";
+import { useTranslations } from "../i18n/ui";
+import { navKeys, path } from "../i18n/paths";
 
 interface Props {
   title: string;
@@ -18,33 +22,63 @@ interface Props {
   /** Show the one-off wordmark curtain. Homepage only — it must not delay a
    *  visitor who arrived deep-linked on an artwork. */
   intro?: boolean;
+  /** Sprache dieser Seite. */
+  lang?: Lang;
+  /** Pfad derselben Seite in der anderen Sprache. Fehlt er (interne Werkzeuge
+   *  wie /werk-erfassen), erscheint kein Sprachumschalter und kein hreflang —
+   *  besser als ein Link, der ins Nichts führt. */
+  altPath?: string | null;
+  /** Zusätzliche Klasse am <body>, für seitenweite Abweichungen. Die Startseite
+   *  setzt damit `page-home` und hält ihre Flächen durchgehend navy. */
+  bodyClass?: string;
 }
 const {
   title,
-  description = "Mauckert Gallery – Malerei und Zeichnung von Ute Mauckert. Klassisch geschult, vor Ort gemalt, aus dem Rheintal.",
   theme = "light",
   image = "/og-image.jpg",
   type = "website",
   jsonLd,
   intro = false,
+  lang = "de",
+  altPath = null,
+  bodyClass = "",
 } = Astro.props;
-const path = Astro.url.pathname;
+const t = useTranslations(lang);
+const description = Astro.props.description ?? t("meta.description");
+const other = otherLang(lang);
+const path_ = Astro.url.pathname;
 const site = Astro.site ?? new URL("https://www.mauckertgallery.com");
-const canonical = new URL(path, site).toString();
+const canonical = new URL(path_, site).toString();
 const ogImage = new URL(image, site).toString();
 const isDefaultOg = image === "/og-image.jpg";
 
+// hreflang-Paar. x-default zeigt auf Deutsch: das ist die Ausgangssprache und
+// die Fassung, die seit Mai 2026 indexiert ist.
+const alternates = altPath
+  ? [
+      { hreflang: htmlLang[lang], href: canonical },
+      { hreflang: htmlLang[other], href: new URL(altPath, site).toString() },
+      {
+        hreflang: "x-default",
+        href: lang === "de" ? canonical : new URL(altPath, site).toString(),
+      },
+    ]
+  : [];
+
 // Site-wide structured data: the artist (Person) + the website itself.
+const knowsAbout: Record<Lang, string[]> = {
+  de: ["Malerei", "Zeichnung", "Aquarell", "Pastell", "Urban Sketching", "Aktzeichnung", "Porträt"],
+  en: ["Painting", "Drawing", "Watercolour", "Pastel", "Urban Sketching", "Life drawing", "Portrait"],
+};
 const personLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Ute Mauckert",
-  jobTitle: "Malerin und Zeichnerin",
-  description:
-    "Malerin und Zeichnerin aus dem Rheintal – klassisch geschult (Architektur an der Bauhaus-Universität Weimar), mit Schwerpunkt auf Zeichnung, Aquarell, Pastell und Acryl.",
+  jobTitle: t("ld.jobTitle"),
+  description: t("ld.personDescription"),
   url: site.toString(),
   image: new URL("/og-image.jpg", site).toString(),
-  knowsAbout: ["Malerei", "Zeichnung", "Aquarell", "Pastell", "Urban Sketching", "Aktzeichnung", "Porträt"],
+  knowsAbout: knowsAbout[lang],
   address: {
     "@type": "PostalAddress",
     streetAddress: "Schillerstraße 26",
@@ -61,7 +95,7 @@ const websiteLd = {
   "@type": "WebSite",
   name: "Mauckert Gallery",
   url: site.toString(),
-  inLanguage: "de-DE",
+  inLanguage: lang === "de" ? "de-DE" : "en-GB",
   about: { "@type": "Person", name: "Ute Mauckert" },
 };
 const extraLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
@@ -72,21 +106,18 @@ const allLd = [personLd, websiteLd, ...extraLd];
 // Leer lassen = Messung deaktiviert (kein Beacon wird geladen).
 const cfAnalyticsToken = "6ad83ec2829a419e9243a94c561812ee";
 function isActive(href: string) {
-  if (href === "/") return path === "/";
-  return path === href || path.startsWith(href + "/");
+  const home = path("home", lang);
+  if (href === home) return path_ === home || path_ === home.replace(/\/$/, "");
+  const bare = href.replace(/\/$/, "");
+  return path_ === href || path_ === bare || path_.startsWith(bare + "/");
 }
-const nav = [
-  { href: "/", label: "Home" },
-  { href: "/galerie", label: "Galerie" },
-  { href: "/skizzenbuch", label: "Skizzenbuch" },
-  { href: "/vita", label: "Vita" },
-  { href: "/ausstellungen", label: "Ausstellungen" },
-  { href: "/unternehmen", label: "Für Unternehmen" },
-  { href: "/kontakt", label: "Kontakt" },
-];
+const nav = navKeys.map((key) => ({
+  href: path(key, lang),
+  label: t(`nav.${key}` as Parameters<typeof t>[0]),
+}));
 ---
 <!doctype html>
-<html lang="de">
+<html lang={htmlLang[lang]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -94,6 +125,11 @@ const nav = [
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta name="theme-color" content="#121920" />
+
+    <!-- Sprachfassungen -->
+    {alternates.map((a) => (
+      <link rel="alternate" hreflang={a.hreflang} href={a.href} />
+    ))}
 
     <!-- Favicons -->
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -103,7 +139,8 @@ const nav = [
     <!-- Open Graph -->
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content="Mauckert Gallery" />
-    <meta property="og:locale" content="de_DE" />
+    <meta property="og:locale" content={ogLocale[lang]} />
+    <meta property="og:locale:alternate" content={ogLocale[other]} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -122,7 +159,7 @@ const nav = [
       <script type="application/ld+json" set:html={JSON.stringify(ld)} />
     ))}
   </head>
-  <body class={theme === "dark" ? "theme-dark" : ""}>
+  <body class={[theme === "dark" ? "theme-dark" : "", bodyClass].filter(Boolean).join(" ")}>
     {intro && (
       <div id="intro" aria-hidden="true">
         <div class="intro-inner">
@@ -134,7 +171,7 @@ const nav = [
           </span>
           <span class="intro-rule"></span>
           <span class="intro-sub">GALLERY</span>
-          <p class="intro-claim">Klassisch geschult, vor Ort gemalt</p>
+          <p class="intro-claim">{t("claim")}</p>
         </div>
       </div>
     )}
@@ -179,7 +216,7 @@ const nav = [
     )}
     <header class="site-header">
       <div class="container">
-        <a class="brand" href="/" aria-label="Mauckert Gallery – Startseite">
+        <a class="brand" href={path("home", lang)} aria-label={t("nav.homeAria")}>
           <span class="brand-name">MAUCKERT</span>
           <span class="brand-sub">GALLERY</span>
         </a>
@@ -187,7 +224,9 @@ const nav = [
           type="button"
           class="nav-toggle"
           id="nav-toggle"
-          aria-label="Menü öffnen"
+          aria-label={t("nav.menuOpen")}
+          data-label-open={t("nav.menuOpen")}
+          data-label-close={t("nav.menuClose")}
           aria-expanded="false"
           aria-controls="primary-nav"
         >
@@ -199,6 +238,22 @@ const nav = [
           {nav.map((n) => (
             <a href={n.href} class={isActive(n.href) ? "active" : ""}>{n.label}</a>
           ))}
+          {altPath && (
+            <span class="lang-switch" role="group" aria-label={t("lang.groupAria")}>
+              <span class="lang-current" aria-current="true" lang={htmlLang[lang]}>
+                <span class="sr-only">{t("lang.current")}</span>
+                <span aria-hidden="true">{langLabel[lang]}</span>
+              </span>
+              <a
+                class="lang-other"
+                href={altPath}
+                lang={htmlLang[other]}
+                hreflang={htmlLang[other]}
+                title={langName[other]}
+                aria-label={useTranslations(other)("lang.viewAria")}
+              >{langLabel[other]}</a>
+            </span>
+          )}
         </nav>
       </div>
     </header>
@@ -210,7 +265,10 @@ const nav = [
         const setOpen = (open) => {
           header.classList.toggle("nav-open", open);
           btn.setAttribute("aria-expanded", open ? "true" : "false");
-          btn.setAttribute("aria-label", open ? "Menü schließen" : "Menü öffnen");
+          btn.setAttribute(
+            "aria-label",
+            open ? btn.dataset.labelClose : btn.dataset.labelOpen,
+          );
         };
         btn.addEventListener("click", () => setOpen(!header.classList.contains("nav-open")));
         document.getElementById("primary-nav")?.addEventListener("click", (e) => {
@@ -248,7 +306,10 @@ const nav = [
     <footer class="site-footer">
       <div class="container">
         <div>&copy; {new Date().getFullYear()} Mauckert Gallery</div>
-        <div><a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a></div>
+        <div>
+          <a href={path("imprint", lang)}>{t("footer.imprint")}</a> ·
+          <a href={path("privacy", lang)}>{t("footer.privacy")}</a>
+        </div>
       </div>
     </footer>
     {cfAnalyticsToken && (
