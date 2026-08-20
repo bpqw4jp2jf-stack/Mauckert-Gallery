@@ -54,6 +54,8 @@ const altText = t("artwork.alt", {
   </div>
   <div class="meta">
     <span class="title">{artwork.name}</span>
-    <span class="price">{isSold ? status : formatPrice(artwork, lang)}</span>
+    <span class={`price${!isSold && artwork.price == null ? " is-open" : ""}`}>
+      {isSold ? status : formatPrice(artwork, lang)}
+    </span>
   </div>
 </a>

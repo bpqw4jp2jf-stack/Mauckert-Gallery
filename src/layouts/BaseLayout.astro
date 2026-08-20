@@ -8,6 +8,8 @@ import type { Lang } from "../i18n/config";
 import { htmlLang, langLabel, langName, ogLocale, otherLang } from "../i18n/config";
 import { useTranslations } from "../i18n/ui";
 import { navKeys, path } from "../i18n/paths";
+import SocialLinks from "../components/SocialLinks.astro";
+import { INSTAGRAM_URL, PHONE_HREF } from "../lib/contact";
 
 interface Props {
   title: string;
@@ -88,7 +90,8 @@ const personLd = {
     addressCountry: "DE",
   },
   email: "s.mauckert@web.de",
-  telephone: "+491726128239",
+  telephone: PHONE_HREF,
+  sameAs: [INSTAGRAM_URL],
 };
 const websiteLd = {
   "@context": "https://schema.org",
@@ -306,6 +309,9 @@ const nav = navKeys.map((key) => ({
     <footer class="site-footer">
       <div class="container">
         <div>&copy; {new Date().getFullYear()} Mauckert Gallery</div>
+        {/* Instagram, WhatsApp und Telefon auf jeder Seite erreichbar — wer
+            gerade ein Werk ansieht, soll nicht erst zur Kontaktseite müssen. */}
+        <SocialLinks lang={lang} show={["instagram", "whatsapp", "phone"]} />
         <div>
           <a href={path("imprint", lang)}>{t("footer.imprint")}</a> ·
           <a href={path("privacy", lang)}>{t("footer.privacy")}</a>

@@ -10,7 +10,12 @@ import {
   artworkCategories,
   statusLabel,
 } from "../lib/artworks";
-import { artworkInquiryMailto, similarWorkMailto } from "../lib/contact";
+import {
+  artworkInquiryMailto,
+  similarWorkMailto,
+  PHONE_HREF,
+  PHONE_DISPLAY,
+} from "../lib/contact";
 import type { Lang } from "../i18n/config";
 import { otherLang } from "../i18n/config";
 import { useTranslations } from "../i18n/ui";
@@ -34,7 +39,7 @@ const priceLabel = hasPrice
   ? formatPrice(artwork, lang)
   : sold
     ? status
-    : t("artwork.priceOnRequest");
+    : t("artwork.priceOpen");
 const detailUrl = new URL(artworkPath(artwork.slug, lang), Astro.site).toString();
 const mailto = artworkInquiryMailto({ name: artwork.name, price: priceLabel, url: detailUrl, lang });
 const similarMailto = similarWorkMailto({ name: artwork.name, url: detailUrl, lang });
@@ -113,10 +118,26 @@ const artworkLd = {
           <a class="btn btn-ghost" href={similarMailto}>{t("artwork.enquireSimilar")}</a>
           <p class="buy-trust">{t("artwork.trust")}</p>
         </>
-      ) : (
+      ) : hasPrice ? (
         <>
           <div class="price">{priceLabel}</div>
           <a class="btn" href={mailto}>{t("artwork.enquire")}</a>
+          <p class="buy-trust">{t("artwork.trustAvailable")}</p>
+        </>
+      ) : (
+        /* Noch nicht bepreist: kein Preisschild, sondern eine Einladung. Der
+           Anruf steht vorn — am Telefon ist der Preis in zwei Minuten geklärt. */
+        <>
+          <div class="price price-open">{t("artwork.priceOpen")}</div>
+          <p class="price-open-note">
+            <strong>{t("artwork.priceOpenLead")}</strong> {t("artwork.priceOpenBody")}
+          </p>
+          <div class="artwork-cta">
+            <a class="btn" href={`tel:${PHONE_HREF}`}>
+              {t("contact.callLabel")} · {PHONE_DISPLAY[lang]}
+            </a>
+            <a class="btn btn-ghost" href={mailto}>{t("artwork.enquire")}</a>
+          </div>
           <p class="buy-trust">{t("artwork.trustAvailable")}</p>
         </>
       )}
@@ -140,4 +161,22 @@ const artworkLd = {
 <style>
   .related { margin-top: 4rem; }
   .related .section-title { margin-bottom: 1.5rem; }
+
+  /* „Preis noch offen" ist keine Zahl — es soll auch nicht wie eine aussehen.
+     Kleiner und ruhiger als ein echter Preis, damit es nicht wie ein
+     Platzhalter für etwas Teures wirkt. */
+  .price-open {
+    font-size: 1.15rem !important;
+    color: var(--stone) !important;
+    letter-spacing: 0.02em;
+  }
+  .price-open-note {
+    max-width: 46ch;
+    margin: 0 0 1.5rem;
+    color: var(--muted);
+    font-size: 0.97rem;
+    line-height: 1.6;
+  }
+  .price-open-note strong { color: var(--clay); font-weight: 500; }
+  .artwork-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 </style>

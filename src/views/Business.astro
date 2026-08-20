@@ -1,6 +1,11 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { businessInquiryMailto, PHONE_DISPLAY, PHONE_HREF } from "../lib/contact";
+import {
+  businessInquiryMailto,
+  PHONE_DISPLAY,
+  PHONE_HREF,
+  WHATSAPP_HREF,
+} from "../lib/contact";
 import { referenzen } from "../lib/references";
 import type { Lang } from "../i18n/config";
 import { otherLang } from "../i18n/config";
@@ -55,6 +60,7 @@ const serviceLd = {
       <div class="u-cta">
         <a class="btn" href={businessInquiryMailto(lang)}>{c.ctaTrial}</a>
         <a class="btn btn-ghost" href={`tel:${PHONE_HREF}`}>{PHONE_DISPLAY[lang]}</a>
+        <a class="btn btn-ghost" href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer">WhatsApp</a>
       </div>
     </div>
 
@@ -174,6 +180,7 @@ const serviceLd = {
       <div class="u-cta">
         <a class="btn" href={businessInquiryMailto(lang)}>{c.ctaTrial}</a>
         <a class="btn btn-ghost" href={`tel:${PHONE_HREF}`}>{PHONE_DISPLAY[lang]}</a>
+        <a class="btn btn-ghost" href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer">WhatsApp</a>
       </div>
       <p class="u-signature">{c.signature}</p>
     </div>

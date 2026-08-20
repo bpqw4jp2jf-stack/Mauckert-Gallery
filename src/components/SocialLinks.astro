@@ -1,0 +1,86 @@
+---
+// Instagram, WhatsApp, Telefon und E-Mail als Icon-Reihe.
+//
+// Die SVGs stehen inline: kein Icon-Font, kein CDN, keine zusätzliche Anfrage —
+// und sie funktionieren in ~/Mauckert_Offline/ ohne Internet genauso.
+// `currentColor` sorgt dafür, dass sie die Farbe ihrer Umgebung annehmen.
+import type { Lang } from "../i18n/config";
+import { useTranslations } from "../i18n/ui";
+import {
+  INSTAGRAM_URL,
+  INSTAGRAM_HANDLE,
+  WHATSAPP_HREF,
+  WHATSAPP_DISPLAY,
+  PHONE_HREF,
+  PHONE_DISPLAY,
+  INQUIRY_EMAIL,
+} from "../lib/contact";
+
+interface Props {
+  lang: Lang;
+  /** "icons" = nur Symbole (Footer) · "labels" = Symbol plus Text (Kontaktseite) */
+  variant?: "icons" | "labels";
+  /** Welche Wege gezeigt werden. Der Footer braucht nicht die volle Reihe. */
+  show?: ("phone" | "whatsapp" | "mail" | "instagram")[];
+}
+const {
+  lang,
+  variant = "icons",
+  show = ["instagram", "whatsapp", "phone", "mail"],
+} = Astro.props;
+const t = useTranslations(lang);
+
+const items = {
+  phone: { href: `tel:${PHONE_HREF}`, label: t("contact.callLabel"), value: PHONE_DISPLAY[lang], external: false },
+  whatsapp: { href: WHATSAPP_HREF, label: "WhatsApp", value: WHATSAPP_DISPLAY[lang], external: true },
+  mail: { href: `mailto:${INQUIRY_EMAIL}`, label: t("contact.mailLabel"), value: INQUIRY_EMAIL, external: false },
+  instagram: { href: INSTAGRAM_URL, label: "Instagram", value: INSTAGRAM_HANDLE, external: true },
+};
+---
+<ul class={`social social-${variant}`}>
+  {show.map((key) => {
+    const it = items[key];
+    return (
+      <li>
+        <a
+          href={it.href}
+          aria-label={variant === "icons" ? `${it.label}: ${it.value}` : undefined}
+          {...(it.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        >
+          <span class="social-icon" aria-hidden="true">
+            {key === "instagram" && (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
+                <circle cx="12" cy="12" r="4.2" />
+                <circle cx="17.6" cy="6.4" r="1.1" fill="currentColor" stroke="none" />
+              </svg>
+            )}
+            {key === "whatsapp" && (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.45L3.5 20.5l1.5-4.3A8.5 8.5 0 1 1 20.5 11.6Z" />
+                <path d="M9.1 8.2c.2-.45.42-.46.7-.47h.6c.2 0 .47-.07.73.56l.9 2.2c.07.17.1.36 0 .55l-.42.7c-.1.15-.2.31-.06.55a7 7 0 0 0 3.2 2.8c.25.12.4.1.55-.05l.7-.78c.18-.2.35-.15.57-.07l2.05.97c.24.1.4.17.46.27.06.34-.06.98-.35 1.34-.4.5-1.13.86-1.84.9-1.9.1-4.32-1.2-5.9-2.8a12 12 0 0 1-2.3-3.35c-.5-1.2-.4-2.36.1-3.1Z" fill="currentColor" stroke="none" />
+              </svg>
+            )}
+            {key === "phone" && (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92Z" />
+              </svg>
+            )}
+            {key === "mail" && (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.5" y="4.5" width="19" height="15" rx="2.5" />
+                <path d="m3.5 6.5 7.35 5.4a2 2 0 0 0 2.3 0l7.35-5.4" />
+              </svg>
+            )}
+          </span>
+          {variant === "labels" && (
+            <span class="social-text">
+              <span class="social-label">{it.label}</span>
+              <span class="social-value">{it.value}</span>
+            </span>
+          )}
+        </a>
+      </li>
+    );
+  })}
+</ul>

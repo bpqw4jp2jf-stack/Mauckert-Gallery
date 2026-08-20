@@ -4,7 +4,13 @@
 // Die deutsche Fassung ist die rechtlich maßgebliche. Die englische ist eine
 // Lesehilfe und sagt das auch — mit Link auf das Original.
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { INQUIRY_EMAIL, PHONE_DISPLAY, PHONE_HREF } from "../lib/contact";
+import {
+  INQUIRY_EMAIL,
+  PHONE_DISPLAY,
+  PHONE_HREF,
+  WHATSAPP_DISPLAY,
+  WHATSAPP_HREF,
+} from "../lib/contact";
 import type { Lang } from "../i18n/config";
 import { otherLang } from "../i18n/config";
 import { useTranslations } from "../i18n/ui";
@@ -58,6 +64,7 @@ const t = useTranslations(lang);
           </p>
           <p>
             Telefon: <a href={`tel:${PHONE_HREF}`}>{PHONE_DISPLAY.de}</a><br />
+            WhatsApp: <a href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer">{WHATSAPP_DISPLAY.de}</a><br />
             E-Mail: <a href={`mailto:${INQUIRY_EMAIL}`}>{INQUIRY_EMAIL}</a>
           </p>
           <p>
@@ -212,6 +219,7 @@ const t = useTranslations(lang);
           </p>
           <p>
             Telephone: <a href={`tel:${PHONE_HREF}`}>{PHONE_DISPLAY.en}</a><br />
+            WhatsApp: <a href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer">{WHATSAPP_DISPLAY.en}</a><br />
             E-mail: <a href={`mailto:${INQUIRY_EMAIL}`}>{INQUIRY_EMAIL}</a>
           </p>
           <p>

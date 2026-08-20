@@ -94,7 +94,20 @@ export const ui = {
   // ---------- Werk ----------
   "artwork.sold": { de: "Verkauft", en: "Sold" },
   "artwork.notForSale": { de: "Privatbesitz", en: "Private collection" },
-  "artwork.priceOnRequest": { de: "Preis auf Anfrage", en: "Price on request" },
+  /**
+   * Statt „Preis auf Anfrage".
+   *
+   * Ein Sammler hat uns gesagt: „Preis auf Anfrage" liest sich wie „wenn Sie
+   * fragen müssen, können Sie es sich nicht leisten" — es schreckt ab, statt
+   * einzuladen. Der wahre Grund ist ein anderer: viele Werke sind schlicht noch
+   * nicht ausgemessen und bepreist. Genau das sagen wir jetzt.
+   */
+  "artwork.priceOpen": { de: "Preis noch offen", en: "Price not set yet" },
+  "artwork.priceOpenLead": { de: "Interesse?", en: "Interested?" },
+  "artwork.priceOpenBody": {
+    de: "Dieses Werk habe ich noch nicht ausgemessen und bepreist. Rufen Sie gern an – meistens kann ich Ihnen den Preis gleich am Telefon nennen.",
+    en: "I have not measured and priced this work yet. Do give me a call – I can usually tell you the price right there on the phone.",
+  },
   "artwork.enquire": { de: "Anfragen", en: "Enquire" },
   "artwork.enquireSimilar": { de: "Ähnliches Werk anfragen", en: "Ask about a similar work" },
   "artwork.trust": {
@@ -182,6 +195,10 @@ export const ui = {
     de: "Ob ein einzelnes Werk, eine Ausstellung oder Kunst für Ihre Räume – ich melde mich persönlich, meist innerhalb weniger Tage.",
     en: "Whether it is a single work, an exhibition or art for your rooms – I answer personally, usually within a few days.",
   },
+  "contact.callLabel": { de: "Anrufen", en: "Call" },
+  "contact.callNote": { de: "immer erreichbar", en: "always reachable" },
+  "contact.mailLabel": { de: "E-Mail", en: "E-mail" },
+  "contact.followLabel": { de: "Neues aus dem Atelier", en: "News from the studio" },
   "contact.workCta": { de: "Werk anfragen", en: "Enquire about a work" },
   "contact.businessCta": { de: "Für Unternehmen anfragen", en: "Business enquiry" },
 

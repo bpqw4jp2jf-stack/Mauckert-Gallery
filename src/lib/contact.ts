@@ -10,11 +10,32 @@ import type { Lang } from "../i18n/config";
 
 export const INQUIRY_EMAIL = "s.mauckert@web.de";
 
+/**
+ * Zwei Wege ans Telefon, bewusst getrennt:
+ * · **Anrufen** — die portugiesische Nummer, immer erreichbar.
+ * · **WhatsApp** — die deutsche Mobilnummer, unverändert.
+ * Beide stehen überall dort, wo jemand Kontakt aufnehmen will.
+ */
 export const PHONE_DISPLAY: Record<Lang, string> = {
-  de: "0172 6128239",
+  de: "+351 910 118 281",
+  en: "+351 910 118 281",
+};
+export const PHONE_HREF = "+351910118281";
+
+export const WHATSAPP_DISPLAY: Record<Lang, string> = {
+  de: "+49 172 6128239",
   en: "+49 172 6128239",
 };
-export const PHONE_HREF = "+491726128239";
+/** wa.me erwartet die Nummer ohne + und ohne Leerzeichen. */
+export const WHATSAPP_HREF = "https://wa.me/491726128239";
+
+/**
+ * Instagram. Der Link kam als QR-Code-Adresse mit Tracking-Parametern
+ * (?igsh=…&utm_source=qr) — die gehören zu genau einem Scan und haben auf einer
+ * Website nichts verloren. Hier steht die saubere Profiladresse.
+ */
+export const INSTAGRAM_URL = "https://www.instagram.com/mauckertgallery/";
+export const INSTAGRAM_HANDLE = "@mauckertgallery";
 
 function mailto(subject: string, body: string): string {
   return `mailto:${INQUIRY_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;

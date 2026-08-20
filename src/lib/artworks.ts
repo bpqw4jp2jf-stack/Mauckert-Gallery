@@ -92,7 +92,7 @@ export function formatPrice(a: Artwork, lang: Lang = "de"): string {
   // formatted_price kommt aus dem Wix-Export und ist deutsch formatiert
   // („650,00€") — im Englischen deshalb immer selbst formatieren.
   if (lang === "de" && a.formatted_price) return a.formatted_price;
-  if (a.price == null) return useTranslations(lang)("artwork.priceOnRequest");
+  if (a.price == null) return useTranslations(lang)("artwork.priceOpen");
   return new Intl.NumberFormat(intlLocale[lang], {
     style: "currency",
     currency: a.currency || "EUR",
