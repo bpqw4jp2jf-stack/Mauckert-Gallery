@@ -6,20 +6,39 @@
   --stone: #C7BFA8;       /* warm stone */
   --clay: #B98272;        /* muted clay rose */
   --charcoal: #05080C;    /* deep charcoal */
-  /* Passepartout hinter jedem Werk in der Galerie.
-     Vorher stand hier Creme — bei 130 Karten ergab das eine Wand aus hellen
-     Rechtecken in wechselnden Formaten, heller als die meisten Bilder selbst.
-     Das Auge sah das Passepartout, nicht die Malerei. Ein ruhiges Dunkel dreht
-     das um: die Karten sind alle gleich still, hell ist nur noch das Werk —
-     so hängt man Bilder auch in einem Ausstellungsraum. */
-  --mount: #19222C;
+  /* Clay auf Creme kommt nur auf 3:1 — zu wenig für Text. Für helle Flächen
+     gibt es deshalb einen abgedunkelten Zwilling (5,4:1), gleicher Farbton. */
+  --clay-ink: #8E5849;
 
-  /* Semantic — site is dark by default */
-  --bg: var(--navy);
-  --fg: var(--cream);
-  --muted: rgba(252, 249, 228, 0.65);
-  --line: rgba(252, 249, 228, 0.15);
-  --accent: var(--clay);
+  /* ==================================================================
+     SEMANTISCHE TOKENS — hell ist der Standard.
+     Utes Schwerpunkt ist Aquarell und Graphit auf Papier; beides lebt vom
+     Papierweiß und verliert auf Navy genau das, was es ausmacht. Die
+     Inhaltsflächen sind deshalb hell wie eine Museumswand. Dunkel bleibt
+     bewusst da, wo Atmosphäre statt Betrachtung zählt: Kopf- und Fußzeile
+     als Rahmen, die Startseite, Ausstellungen, das B2B-Angebot. Diese
+     Seiten setzen `theme="dark"` am BaseLayout.
+     ================================================================== */
+  --bg: var(--cream);
+  --fg: var(--navy);
+  --muted: rgba(18, 25, 32, 0.62);
+  --line: rgba(18, 25, 32, 0.14);
+  /* Umrisse von Bedienelementen (Filter-Chips, Slideshow-Pfeile) — ein
+     Bedienelement muss man finden, eine Trennlinie darf zart bleiben. */
+  --line-strong: rgba(18, 25, 32, 0.28);
+  --accent: var(--clay-ink);
+  /* Ruhige Panels (Karten, Ausstellungskacheln) — ein Hauch Ton auf dem Grund. */
+  --surface: rgba(18, 25, 32, 0.035);
+  --surface-hover: rgba(18, 25, 32, 0.06);
+  /* Passepartout hinter jedem Werk. Auf hellem Grund reines Weiß: so hängt ein
+     Blatt hinter Glas. Dass 130 Karten dabei nicht als Wand aus Rechtecken
+     flimmern, löst das quadratische Einheitsformat der Karte — nicht Dunkelheit. */
+  --mount: #FFFFFF;
+  --mount-line: rgba(18, 25, 32, 0.12);
+  /* Vollflächiger Button: dunkel auf hell, hell auf dunkel. */
+  --btn-bg: var(--navy);
+  --btn-fg: var(--cream);
+  --header-bg: var(--navy);
 
   --max-w: 1280px;
   --font-serif: "Cormorant Garamond", "EB Garamond", Georgia, "Times New Roman", serif;
@@ -46,6 +65,24 @@
   --glow-clay: 0 14px 32px -12px rgba(185, 130, 114, 0.55);
 }
 
+/* Dunkle Seiten — gesetzt über `theme="dark"` am BaseLayout. Nur die
+   semantischen Rollen kippen; die Markenfarben darüber bleiben unberührt. */
+.theme-dark {
+  --bg: var(--navy);
+  --fg: var(--cream);
+  --muted: rgba(252, 249, 228, 0.65);
+  --line: rgba(252, 249, 228, 0.15);
+  --line-strong: rgba(252, 249, 228, 0.32);
+  --accent: var(--clay);
+  --surface: rgba(252, 249, 228, 0.04);
+  --surface-hover: rgba(252, 249, 228, 0.07);
+  --mount: #19222C;
+  --mount-line: rgba(252, 249, 228, 0.08);
+  --btn-bg: var(--cream);
+  --btn-fg: var(--navy);
+  --header-bg: rgba(18, 25, 32, 0.72);
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 
 html, body {
@@ -57,11 +94,16 @@ html, body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
+/* Auf kurzen Seiten (Kontakt, Impressum, 404) blieb unter der dunklen
+   Fusszeile ein Streifen Grund stehen — sie sitzt jetzt unten fest. */
+body { min-height: 100vh; display: flex; flex-direction: column; }
+body > main { flex: 1 0 auto; }
+.site-footer { flex: none; }
 
 img { max-width: 100%; height: auto; display: block; }
 
 a { color: inherit; text-decoration: none; }
-a:hover { color: var(--clay); text-decoration: none; }
+a:hover { color: var(--accent); text-decoration: none; }
 
 /* Keyboard focus — visible brand-coloured ring, but not on mouse click */
 :focus-visible {
@@ -97,7 +139,7 @@ h1, h2, h3, h4 {
   font-weight: 500;
   letter-spacing: 0.01em;
   margin: 0 0 0.5em 0;
-  color: var(--cream);
+  color: var(--fg);
 }
 /* Large serif needs to be pulled tighter — at display sizes the default tracking
    reads as loose and dated. Small headings keep their slightly open spacing. */
@@ -124,7 +166,7 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
 .site-header {
   /* Translucent navy + blur: the artwork underneath stays faintly present while
      scrolling instead of being cut off by an opaque bar. */
-  background: rgba(18, 25, 32, 0.72);
+  background: var(--header-bg);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   color: var(--cream);
@@ -331,9 +373,9 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   padding: 4rem 0 3rem;
   text-align: center;
 }
-.hero h1 { color: var(--cream); }
+.hero h1 { color: var(--fg); }
 .hero .subtitle {
-  color: var(--stone);
+  color: var(--muted);
   font-size: 1.1rem;
   max-width: 620px;
   margin: 0 auto;
@@ -345,7 +387,7 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   font-family: var(--font-serif);
   font-size: clamp(1.05rem, 2vw, 1.25rem);
   line-height: 1.55;
-  color: var(--cream);
+  color: var(--fg);
 }
 
 /* ---------- Hero (Home) ----------
@@ -491,7 +533,7 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(252, 249, 228, 0.08);
+  border: 1px solid var(--mount-line);
   transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
 .artwork-card .frame img {
@@ -501,7 +543,7 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   transition: transform 0.5s var(--ease);
 }
 .artwork-card:hover .frame img { transform: scale(1.03); }
-.artwork-card:hover .frame { border-color: var(--clay); box-shadow: var(--shadow); }
+.artwork-card:hover .frame { border-color: var(--accent); box-shadow: var(--shadow); }
 /* Titel und Preis untereinander, beide linksbündig.
    Nebeneinander (space-between) ließ jede Karte anders aussehen: kurze Titel
    klebten am Preis, lange umbrachen und schoben ihn nach oben. Gestapelt hat
@@ -513,8 +555,8 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   gap: 0.15rem;
   font-size: 0.92rem;
 }
-.artwork-card .title { font-family: var(--font-serif); font-size: 1.1rem; color: var(--cream); }
-.artwork-card .price { color: var(--stone); font-size: 0.85rem; }
+.artwork-card .title { font-family: var(--font-serif); font-size: 1.1rem; color: var(--fg); }
+.artwork-card .price { color: var(--fg); font-size: 0.85rem; }
 /* Kein Preis ist keine Zahl — leiser setzen, damit die Karten mit echtem Preis
    die Aufmerksamkeit bekommen und „noch offen" nicht wie ein Preisschild wirkt. */
 .artwork-card .price.is-open { color: var(--muted); font-size: 0.85rem; }
@@ -527,7 +569,7 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   top: 0.75rem;
   left: 0.75rem;
   background: rgba(5, 8, 12, 0.8);
-  color: var(--cream);
+  color: var(--fg);
   font-size: 0.68rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -535,7 +577,7 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   font-weight: 500;
   border: 1px solid rgba(252, 249, 228, 0.14);
 }
-.badge-sold { background: rgba(5, 8, 12, 0.8); color: var(--clay); border-color: rgba(185, 130, 114, 0.4); }
+.badge-sold { background: rgba(5, 8, 12, 0.8); color: var(--accent); border-color: rgba(185, 130, 114, 0.4); }
 
 /* ---------- Filter bar ---------- */
 .filter-bar {
@@ -547,16 +589,16 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   margin-bottom: 2rem;
 }
 .filter-bar a {
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   padding: 0.4rem 0.95rem;
   border-radius: 999px;
   font-size: 0.85rem;
-  color: var(--stone);
+  color: var(--muted);
   background: transparent;
   transition: all 0.2s ease;
 }
-.filter-bar a:hover { background: var(--clay); color: var(--cream); border-color: var(--clay); }
-.filter-bar a.active { background: var(--cream); color: var(--navy); border-color: var(--cream); }
+.filter-bar a:hover { background: var(--clay); color: var(--fg); border-color: var(--accent); }
+.filter-bar a.active { background: var(--btn-bg); color: var(--btn-fg); border-color: var(--btn-bg); }
 
 /* Gallery filter + sort controls */
 .gallery-controls {
@@ -571,14 +613,14 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   align-items: center;
   gap: 0.5rem;
   font-size: 0.9rem;
-  color: var(--stone);
+  color: var(--muted);
   cursor: pointer;
   user-select: none;
 }
 .gc-toggle input {
   width: 1.05rem;
   height: 1.05rem;
-  accent-color: var(--clay);
+  accent-color: var(--accent);
   cursor: pointer;
 }
 .gc-sort {
@@ -586,12 +628,12 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   align-items: center;
   gap: 0.6rem;
   font-size: 0.9rem;
-  color: var(--stone);
+  color: var(--muted);
 }
 .gc-sort select {
   font-family: inherit;
   font-size: 0.88rem;
-  color: var(--cream);
+  color: var(--fg);
   background: transparent;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -620,9 +662,9 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   width: 100%;
   margin-bottom: 1rem;
   background: var(--canvas);
-  border: 1px solid rgba(252, 249, 228, 0.12);
+  border: 1px solid var(--line);
 }
-.artwork-detail .info .eyebrow { color: var(--clay); }
+.artwork-detail .info .eyebrow { color: var(--accent); }
 .artwork-detail .info dl {
   display: grid;
   grid-template-columns: max-content 1fr;
@@ -632,22 +674,22 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   border-top: 1px solid var(--line);
   padding-top: 1.5rem;
 }
-.artwork-detail .info dt { color: var(--stone); }
-.artwork-detail .info dd { margin: 0; color: var(--cream); }
+.artwork-detail .info dt { color: var(--muted); }
+.artwork-detail .info dd { margin: 0; color: var(--fg); }
 .artwork-detail .price {
   font-family: var(--font-serif);
   font-size: 1.75rem;
-  color: var(--cream);
+  color: var(--fg);
   margin: 1.25rem 0;
 }
 .artwork-detail .price-sold {
-  color: var(--clay);
+  color: var(--accent);
   letter-spacing: 0.04em;
 }
 .artwork-detail .buy-trust {
   margin: 0.9rem 0 0;
   font-size: 0.82rem;
-  color: var(--stone);
+  color: var(--muted);
   letter-spacing: 0.02em;
 }
 
@@ -656,13 +698,13 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: var(--cream);
-  color: var(--navy);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
   padding: 0.9rem 1.75rem;
   font-size: 0.92rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  border: 1px solid var(--cream);
+  border: 1px solid var(--btn-bg);
   border-radius: var(--r-pill);
   transition: background var(--dur) var(--ease), color var(--dur) var(--ease),
     border-color var(--dur) var(--ease), transform var(--dur-fast) var(--ease),
@@ -680,10 +722,10 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
 .btn:active { transform: scale(0.97); }
 .btn-ghost {
   background: transparent;
-  color: var(--cream);
-  border-color: var(--cream);
+  color: var(--fg);
+  border-color: var(--fg);
 }
-.btn-ghost:hover { background: var(--cream); color: var(--navy); border-color: var(--cream); }
+.btn-ghost:hover { background: var(--btn-bg); color: var(--btn-fg); border-color: var(--btn-bg); }
 
 /* "Mehr anzeigen" reveal pattern */
 .mp-cell.is-hidden { display: none; }
@@ -701,19 +743,19 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   max-width: 720px;
   margin: 0 auto;
   font-size: 1.05rem;
-  color: var(--cream);
+  color: var(--fg);
 }
 .prose p { margin-bottom: 1.25em; }
-.prose h2 { margin-top: 2.5rem; color: var(--cream); }
-.prose a { color: var(--clay); text-decoration: underline; text-underline-offset: 3px; }
-.prose a:hover { color: var(--cream); }
+.prose h2 { margin-top: 2.5rem; color: var(--fg); }
+.prose a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.prose a:hover { color: var(--fg); }
 
 /* ---------- Reusable bits ---------- */
 .eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  color: var(--clay);
+  color: var(--accent);
   text-transform: uppercase;
   letter-spacing: 0.14em;
   font-size: 0.78rem;
@@ -728,12 +770,16 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   width: 18px;
   height: 2px;
   border-radius: 2px;
-  background: var(--clay);
+  background: var(--accent);
 }
+.section-light .eyebrow::before,
+.section-highlight .eyebrow::before,
+.upcoming .eyebrow::before,
+.b2b .eyebrow::before { background: var(--clay-ink); }
 .section-title {
   font-family: var(--font-serif);
   font-size: clamp(1.5rem, 2.4vw, 2rem);
-  color: var(--cream);
+  color: var(--fg);
   margin: 0 0 1.25rem 0;
 }
 .section-header {
@@ -742,9 +788,9 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   justify-content: space-between;
   margin: 3rem 0 1.5rem;
 }
-.section-link { color: var(--stone); font-size: 0.95rem; }
-.section-link:hover { color: var(--clay); }
-.more { display: inline-block; margin-top: 0.5rem; color: var(--clay); font-size: 0.9rem; letter-spacing: 0.04em; }
+.section-link { color: var(--muted); font-size: 0.95rem; }
+.section-link:hover { color: var(--accent); }
+.more { display: inline-block; margin-top: 0.5rem; color: var(--accent); font-size: 0.9rem; letter-spacing: 0.04em; }
 
 /* ===================================================================
    LIGHT HIGHLIGHT SECTIONS — used to spotlight key moments on the dark site
@@ -764,7 +810,7 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
 .section-light h1, .section-light h2, .section-light h3,
 .section-highlight h1, .section-highlight h2, .section-highlight h3 { color: var(--navy); }
 .section-light .section-title, .section-highlight .section-title { color: var(--navy); }
-.section-light .eyebrow, .section-highlight .eyebrow { color: var(--clay); }
+.section-light .eyebrow, .section-highlight .eyebrow { color: var(--clay-ink); }
 .section-light p, .section-highlight p { color: var(--charcoal); }
 
 /* Artwork cards inside light sections — flip text to navy, frame to white */
@@ -789,7 +835,7 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   padding: 5.5rem 0;
   color: var(--navy);
 }
-.upcoming .eyebrow { color: var(--clay); }
+.upcoming .eyebrow { color: var(--clay-ink); }
 .upcoming h2 {
   font-size: clamp(1.8rem, 3.5vw, 2.5rem);
   margin-bottom: 0.4rem;
@@ -860,7 +906,7 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   padding: 6rem 0;
   text-align: center;
 }
-.b2b .eyebrow { color: var(--clay); }
+.b2b .eyebrow { color: var(--clay-ink); }
 .b2b h2 { color: var(--navy); }
 .b2b-body {
   max-width: 720px;
@@ -942,8 +988,8 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 1px;
-  background: rgba(252, 249, 228, 0.15);
-  border: 1px solid rgba(252, 249, 228, 0.15);
+  background: var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--r);
   overflow: hidden;
 }
@@ -953,17 +999,17 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   gap: 0.4rem;
   height: 100%;
   padding: 1.5rem 1.35rem;
-  background: var(--navy);
-  color: var(--cream);
+  background: var(--bg);
+  color: var(--fg);
   transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
 }
-.technique-row a:hover { background: rgba(252, 249, 228, 0.07); color: var(--cream); }
+.technique-row a:hover { background: var(--surface-hover); color: var(--fg); }
 .tr-title { font-family: var(--font-serif); font-size: 1.2rem; letter-spacing: 0.01em; }
 .tr-count {
   font-size: 0.76rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--clay);
+  color: var(--accent);
 }
 
 /* ---------- Technique cards (unused on Home, kept for category pages) ---------- */
@@ -976,16 +1022,16 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
 .technique-card {
   display: block;
   padding: 1.75rem;
-  background: rgba(252, 249, 228, 0.04);
-  border: 1px solid rgba(252, 249, 228, 0.15);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--r);
-  color: var(--cream);
+  color: var(--fg);
   transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease),
     transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
 .technique-card:hover {
-  border-color: var(--clay);
-  background: rgba(252, 249, 228, 0.07);
+  border-color: var(--accent);
+  background: var(--surface-hover);
   transform: translateY(-4px);
   box-shadow: var(--shadow);
 }
@@ -996,10 +1042,10 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   font-size: 0.8rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--clay);
+  color: var(--accent);
 }
-.technique-card h3 { font-family: var(--font-serif); font-size: 1.4rem; color: var(--cream); margin-bottom: 0.3rem; }
-.technique-card p { font-size: 0.95rem; color: var(--stone); margin-bottom: 0.5rem; line-height: 1.55; }
+.technique-card h3 { font-family: var(--font-serif); font-size: 1.4rem; color: var(--fg); margin-bottom: 0.3rem; }
+.technique-card p { font-size: 0.95rem; color: var(--muted); margin-bottom: 0.5rem; line-height: 1.55; }
 
 /* ---------- Vita timeline ---------- */
 .timeline { max-width: 760px; margin: 4rem auto 2rem; }
@@ -1015,16 +1061,16 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
 @media (max-width: 600px) {
   .timeline-list li { grid-template-columns: 1fr; gap: 0.25rem; }
 }
-.t-date { color: var(--stone); font-size: 0.9rem; letter-spacing: 0.04em; }
-.t-event { font-size: 1rem; color: var(--cream); }
+.t-date { color: var(--muted); font-size: 0.9rem; letter-spacing: 0.04em; }
+.t-event { font-size: 1rem; color: var(--fg); }
 .timeline-list li.highlight {
-  background: var(--cream);
-  color: var(--charcoal);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
   padding-left: 1rem;
   padding-right: 1rem;
 }
-.timeline-list li.highlight .t-event { font-family: var(--font-serif); font-size: 1.15rem; color: var(--navy); }
-.timeline-list li.highlight .t-date { color: var(--clay); font-weight: 500; }
+.timeline-list li.highlight .t-event { font-family: var(--font-serif); font-size: 1.15rem; color: var(--btn-fg); }
+.timeline-list li.highlight .t-date { color: var(--accent); font-weight: 500; }
 
 /* ---------- Exhibitions ---------- */
 .exhibition-list { margin: 2.5rem 0; }
@@ -1032,15 +1078,15 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
 
 .exhibition-card {
   display: block;
-  background: rgba(252, 249, 228, 0.04);
-  border: 1px solid rgba(252, 249, 228, 0.15);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--r);
   overflow: hidden;
   transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease),
     box-shadow var(--dur) var(--ease);
-  color: var(--cream);
+  color: var(--fg);
 }
-.exhibition-card:hover { border-color: var(--clay); transform: translateY(-4px); box-shadow: var(--shadow); }
+.exhibition-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: var(--shadow); }
 .exhibition-card.large {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
@@ -1063,11 +1109,11 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(252, 249, 228, 0.04);
+  background: var(--surface);
 }
 .ex-cover.placeholder span {
   font-family: var(--font-serif);
-  color: var(--cream);
+  color: var(--fg);
   font-size: 1.4rem;
   text-align: center;
   padding: 1rem;
@@ -1078,14 +1124,14 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
 .ex-meta { padding: 1.5rem; }
 .exhibition-card.large .ex-meta { padding: 2.5rem; align-self: center; }
 .exhibition-card.large .ex-meta h2 { color: var(--navy); }
-.ex-meta h2, .ex-meta h3 { font-size: clamp(1.3rem, 2vw, 1.8rem); margin-bottom: 0.3rem; color: var(--cream); }
-.ex-sub { font-style: italic; color: var(--clay); margin-bottom: 0.5rem; }
-.exhibition-card.large .ex-sub { color: var(--clay); }
-.ex-loc { color: var(--stone); font-size: 0.92rem; margin-bottom: 0.75rem; letter-spacing: 0.04em; }
+.ex-meta h2, .ex-meta h3 { font-size: clamp(1.3rem, 2vw, 1.8rem); margin-bottom: 0.3rem; color: var(--fg); }
+.ex-sub { font-style: italic; color: var(--accent); margin-bottom: 0.5rem; }
+.exhibition-card.large .ex-sub { color: var(--accent); }
+.ex-loc { color: var(--muted); font-size: 0.92rem; margin-bottom: 0.75rem; letter-spacing: 0.04em; }
 .exhibition-card.large .ex-loc { color: rgba(18, 25, 32, 0.6); }
 .ex-desc { font-size: 0.97rem; line-height: 1.6; margin-bottom: 1rem; }
 .exhibition-card.large .ex-desc { color: var(--charcoal); }
-.exhibition-card.large .more { color: var(--clay); }
+.exhibition-card.large .more { color: var(--accent); }
 
 .ex-grid {
   display: grid;
@@ -1100,7 +1146,7 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   border-bottom: 1px solid var(--line);
   margin-bottom: 2.5rem;
 }
-.exhibition-detail-head h1 { margin-bottom: 0.35rem; color: var(--cream); }
+.exhibition-detail-head h1 { margin-bottom: 0.35rem; color: var(--fg); }
 .exhibition-detail-head .ex-sub { font-size: 1.15rem; }
 .exhibition-detail-head .ex-loc { font-size: 0.95rem; }
 
@@ -1110,7 +1156,7 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   aspect-ratio: 3/2;
   overflow: hidden;
   background: var(--canvas);
-  border: 1px solid rgba(252, 249, 228, 0.12);
+  border: 1px solid var(--line);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.3);
 }
 .exhibition-hero img { width: 100%; height: 100%; object-fit: cover; }
@@ -1121,10 +1167,10 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   padding: 2.5rem;
   background: var(--canvas);
   color: var(--charcoal);
-  border: 1px solid rgba(252, 249, 228, 0.18);
+  border: 1px solid var(--line);
 }
 .press-article h2 { font-size: 1.6rem; margin-bottom: 0.4rem; color: var(--navy); }
-.press-article .eyebrow { color: var(--clay); }
+.press-article .eyebrow { color: var(--accent); }
 .press-byline { color: rgba(18, 25, 32, 0.55); font-size: 0.85rem; letter-spacing: 0.06em; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--stone); }
 .press-article p { line-height: 1.75; margin-bottom: 1.1em; color: var(--charcoal); }
 .pullquote {
@@ -1147,7 +1193,7 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   display: block;
   width: 100%;
   padding: 0;
-  border: 1px solid rgba(252, 249, 228, 0.12);
+  border: 1px solid var(--line);
   aspect-ratio: 4/3;
   overflow: hidden;
   background: var(--canvas);
@@ -1156,12 +1202,12 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
 .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
 .gallery-item:hover img { transform: scale(1.04); }
 
-/* ---------- Sketchbook section (Home) — dark, with off-white frames ---------- */
+/* ---------- Sketchbook section ---------- */
 .sketchbook {
-  background: var(--navy);
+  background: var(--bg);
   padding: 5rem 0 4rem;
-  color: var(--cream);
-  border-top: 1px solid rgba(252, 249, 228, 0.08);
+  color: var(--fg);
+  border-top: 1px solid var(--line);
 }
 .sketchbook-quote { max-width: 760px; margin: 0 auto 3rem; text-align: center; padding: 0 1rem; }
 .sketchbook-quote blockquote {
@@ -1169,24 +1215,15 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   font-style: italic;
   font-size: clamp(1.5rem, 3vw, 2.1rem);
   line-height: 1.35;
-  color: var(--cream);
+  color: var(--fg);
   margin: 0;
   padding: 0;
   border: none;
 }
-.sketchbook-quote figcaption { margin-top: 1rem; color: var(--clay); letter-spacing: 0.14em; font-size: 0.85rem; text-transform: uppercase; }
-.sketchbook .eyebrow { color: var(--clay); }
-.sketchbook .section-title { color: var(--cream); }
-.sketchbook .slide-caption #sb-title { color: var(--cream); }
-.sketchbook .slide-thumbs::-webkit-scrollbar-thumb { background: rgba(252, 249, 228, 0.25); }
-.sketchbook .thumb { background: var(--canvas); }
-.sketchbook .thumb.active { border-color: var(--cream); }
-.sketchbook .slide-nav {
-  background: rgba(252, 249, 228, 0.06);
-  color: var(--cream);
-  border-color: rgba(252, 249, 228, 0.25);
-}
-.sketchbook .slide-nav:hover { background: var(--clay); color: var(--cream); border-color: var(--clay); }
+.sketchbook-quote figcaption { margin-top: 1rem; color: var(--accent); letter-spacing: 0.14em; font-size: 0.85rem; text-transform: uppercase; }
+.sketchbook .eyebrow { color: var(--accent); }
+.sketchbook .section-title { color: var(--fg); }
+.sketchbook .slide-caption #sb-title { color: var(--fg); }
 
 .slideshow {
   display: grid;
@@ -1200,9 +1237,9 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   flex-shrink: 0;
   width: 2.75rem;
   height: 2.75rem;
-  border: 1px solid var(--stone);
-  background: #fff;
-  color: var(--navy);
+  border: 1px solid var(--line-strong);
+  background: var(--mount);
+  color: var(--fg);
   font-size: 1.4rem;
   cursor: pointer;
   display: flex;
@@ -1211,7 +1248,7 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   border-radius: 999px;
   transition: all 0.2s ease;
 }
-.slide-nav:hover { background: var(--clay); color: var(--cream); border-color: var(--clay); }
+.slide-nav:hover { background: var(--clay); color: var(--fg); border-color: var(--accent); }
 .slide-stage { display: flex; flex-direction: column; align-items: center; }
 .slide-main {
   display: flex;
@@ -1237,8 +1274,8 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   box-shadow: 0 4px 20px rgba(18, 25, 32, 0.08);
 }
 .slide-caption { margin-top: 1rem; display: flex; justify-content: center; align-items: baseline; gap: 1.5rem; font-size: 0.92rem; min-height: 1.5rem; }
-.slide-caption #sb-counter { color: var(--clay); letter-spacing: 0.06em; }
-.slide-caption #sb-title { color: var(--charcoal); font-family: var(--font-serif); font-size: 1.05rem; }
+.slide-caption #sb-counter { color: var(--accent); letter-spacing: 0.06em; }
+.slide-caption #sb-title { color: var(--fg); font-family: var(--font-serif); font-size: 1.05rem; }
 @media (max-width: 640px) {
   .slide-main { height: 55vh; min-height: 300px; }
   .slide-nav { width: 2.4rem; height: 2.4rem; font-size: 1.2rem; }
@@ -1259,8 +1296,8 @@ p { line-height: 1.65; margin: 0 0 1em 0; }
   transition: border-color 0.15s ease;
 }
 .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.thumb:hover { border-color: var(--clay); }
-.thumb.active { border-color: var(--navy); }
+.thumb:hover { border-color: var(--accent); }
+.thumb.active { border-color: var(--fg); }
 
 /* ---------- Intro curtain (Home, once per session) ---------- */
 html.intro-lock { overflow: hidden; }
@@ -1394,14 +1431,14 @@ html.intro-lock { overflow: hidden; }
   padding: 8px;
   border: 1px solid rgba(252, 249, 228, 0.18);
   border-radius: 50%;
-  color: var(--stone);
+  color: var(--muted);
   transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease),
     background var(--dur) var(--ease);
 }
 .social-icons a:hover .social-icon {
   color: var(--navy);
   background: var(--cream);
-  border-color: var(--cream);
+  border-color: var(--fg);
 }
 
 /* --- Kontaktseite: Symbol über Beschriftung und Wert --- */
@@ -1420,21 +1457,21 @@ html.intro-lock { overflow: hidden; }
   min-width: 9.5rem;
   transition: border-color var(--dur) var(--ease), transform var(--dur-fast) var(--ease);
 }
-.social-labels a:hover { border-color: var(--clay); transform: translateY(-2px); }
-.social-labels .social-icon { width: 26px; height: 26px; color: var(--clay); }
+.social-labels a:hover { border-color: var(--accent); transform: translateY(-2px); }
+.social-labels .social-icon { width: 26px; height: 26px; color: var(--accent); }
 .social-labels .social-text { display: flex; flex-direction: column; gap: 0.15rem; }
 .social-labels .social-label {
   font-size: 0.72rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--stone);
+  color: var(--muted);
 }
 .social-labels .social-value {
   font-family: var(--font-serif);
   font-size: 1.05rem;
-  color: var(--cream);
+  color: var(--fg);
 }
-.social-labels a:hover .social-value { color: var(--clay); }
+.social-labels a:hover .social-value { color: var(--accent); }
 
 /* Im Footer steht die Reihe zwischen Copyright und Rechtslinks. */
 .site-footer .social { margin: 0; }
@@ -1447,8 +1484,10 @@ html.intro-lock { overflow: hidden; }
 /* Buttons und Icon-Links sind keine Fließtext-Links. `.prose a` unterstreicht
    sonst alles und färbt es clay — auf der Kontaktseite bekam dadurch sogar der
    cremefarbene Button clayfarbene Schrift. */
-.prose a.btn { text-decoration: none; color: var(--navy); }
-.prose a.btn.btn-ghost { color: var(--cream); }
+/* Der gefuellte Button traegt die Gegenfarbe seines Grundes; im Hover liegt
+   er auf clay, dort bleibt creme in beiden Themes richtig. */
+.prose a.btn { text-decoration: none; color: var(--btn-fg); }
+.prose a.btn.btn-ghost { color: var(--fg); }
 .prose a.btn:hover { color: var(--cream); }
 .prose ul.social a { text-decoration: none; color: inherit; }
 

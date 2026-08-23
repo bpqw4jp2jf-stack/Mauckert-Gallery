@@ -64,6 +64,49 @@ Sitemap-Alternativen).
 Kein automatischer Redirect nach Browsersprache — nur der Umschalter DE/EN im
 Header. `/` bleibt immer deutsch.
 
+## Hell und Dunkel
+
+Seit dem 23.08.2026 sind die Inhaltsflächen **hell**. Grund: Utes Schwerpunkt
+ist Aquarell und Graphit auf Papier — beides lebt vom Papierweiß und verliert
+auf Navy genau das, was es ausmacht. Dazu kommt, dass Preise und
+Werkbeschreibungen auf hellem Grund messbar besser gelesen werden.
+
+Dunkel bleibt, wo Atmosphäre statt Betrachtung zählt:
+
+| Hell (Standard) | Dunkel (`theme="dark"`) |
+| --- | --- |
+| Galerie + Kategorien, Werkdetail | Startseite |
+| Vita, Kontakt, Skizzenbuch | Ausstellungen (Liste + Detail) |
+| Impressum, Datenschutz | Für Unternehmen, 404 |
+
+**Kopf- und Fußzeile sind auf jeder Seite navy** — sie rahmen die helle Fläche,
+wie die Wand einen Ausstellungsraum begrenzt. Deshalb bleibt auch
+`<meta name="theme-color">` fest auf `#121920`.
+
+### Wie man es richtig erweitert
+
+In `src/styles/global.css` stehen oben die **semantischen Tokens**; `.theme-dark`
+kippt nur deren Werte. Neue Regeln benutzen die Tokens, **nicht** die
+Markenfarben direkt:
+
+| statt | benutzen |
+| --- | --- |
+| `var(--cream)` als Schrift | `var(--fg)` |
+| `var(--stone)` als Nebentext | `var(--muted)` |
+| `var(--clay)` als Schrift | `var(--accent)` — auf hell automatisch `--clay-ink` |
+| `var(--navy)` als Fläche | `var(--bg)` bzw. `var(--surface)` |
+| gefüllter Button | `var(--btn-bg)` / `var(--btn-fg)` |
+| Umriss eines Bedienelements | `var(--line-strong)`, Trennlinie `var(--line)` |
+
+Fest kodierte Marken­farben gehören nur noch in die Zonen, die in **beiden**
+Themes gleich aussehen: Kopf-/Fußzeile, Startseiten-Hero, Intro-Vorhang,
+Lightbox — und in die cremefarbenen Bänder (`.section-light`,
+`.section-highlight`, `.upcoming`, `.b2b`), die auf dunklen Seiten einen
+Abschnitt hervorheben.
+
+⚠️ `--clay` auf Creme kommt nur auf 3:1 — zu wenig für Text. Auf hellen Flächen
+immer `--accent` / `--clay-ink` nehmen.
+
 ## Editing content
 
 Beide Sprachen liegen jeweils **nebeneinander in derselben Datei** — wer einen
