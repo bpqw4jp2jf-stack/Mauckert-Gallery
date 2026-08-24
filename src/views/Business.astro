@@ -194,7 +194,7 @@ const serviceLd = {
   .u-lede {
     max-width: 680px;
     margin: 0 auto 2rem;
-    font-size: 1.12rem;
+    font-size: var(--t-md);
     color: var(--muted);
   }
   .u-cta {
@@ -215,7 +215,7 @@ const serviceLd = {
     color: var(--clay);
     text-transform: uppercase;
     letter-spacing: 0.14em;
-    font-size: 0.72rem;
+    font-size: var(--t-3xs);
     margin-bottom: 1.25rem;
   }
   .u-refs-list {
@@ -228,8 +228,8 @@ const serviceLd = {
     gap: 1rem 3rem;
   }
   .u-refs-list li { display: flex; flex-direction: column; gap: 0.15rem; }
-  .u-ref-name { font-family: var(--font-serif); font-size: 1.25rem; }
-  .u-ref-ort { font-size: 0.78rem; color: var(--muted); letter-spacing: 0.06em; }
+  .u-ref-name { font-family: var(--font-serif); font-size: var(--t-lg); }
+  .u-ref-ort { font-size: var(--t-2xs); color: var(--muted); letter-spacing: 0.06em; }
 
   /* ---------- Überschriften & Karten ---------- */
   .u-h2 { text-align: center; margin-bottom: 0.75rem; }
@@ -245,7 +245,7 @@ const serviceLd = {
     gap: 2rem;
     margin-top: 3rem;
   }
-  .u-card h3 { font-size: 1.35rem; margin-bottom: 0.5rem; }
+  .u-card h3 { font-size: var(--t-xl); margin-bottom: 0.5rem; }
   .u-card p { margin: 0; }
   .u-card-dark h3 { color: var(--cream); }
   .u-card-dark p { color: var(--muted); }
@@ -253,7 +253,7 @@ const serviceLd = {
     display: inline-block;
     margin-top: 0.85rem;
     color: var(--clay);
-    font-size: 0.9rem;
+    font-size: var(--t-xs);
     letter-spacing: 0.04em;
   }
   .u-card-link:hover { color: var(--cream); }
@@ -279,10 +279,10 @@ const serviceLd = {
     border: 1px solid var(--line);
     border-radius: 50%;
     font-family: var(--font-serif);
-    font-size: 1.25rem;
+    font-size: var(--t-lg);
     color: var(--clay);
   }
-  .u-steps h3 { font-size: 1.3rem; margin-bottom: 0.35rem; }
+  .u-steps h3 { font-size: var(--t-xl); margin-bottom: 0.35rem; }
   .u-steps p { margin: 0; color: var(--muted); }
   .u-steps-note {
     max-width: 760px;
@@ -309,9 +309,9 @@ const serviceLd = {
     border-color: var(--clay);
     border-width: 2px;
   }
-  .u-paket h3 { font-size: 1.6rem; margin-bottom: 0.25rem; }
+  .u-paket h3 { font-size: var(--t-2xl); margin-bottom: 0.25rem; }
   .u-paket-werke {
-    font-size: 0.85rem;
+    font-size: var(--t-xs);
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: rgba(18, 25, 32, 0.55) !important;
@@ -320,12 +320,12 @@ const serviceLd = {
   .u-paket-preis { margin-bottom: 0.25rem; }
   .u-paket-preis strong {
     font-family: var(--font-serif);
-    font-size: 2.4rem;
+    font-size: var(--t-4xl);
     font-weight: 500;
   }
   .u-paket-preis span { color: rgba(18, 25, 32, 0.6); }
   .u-paket-einrichtung {
-    font-size: 0.85rem;
+    font-size: var(--t-xs);
     color: rgba(18, 25, 32, 0.55) !important;
     margin-bottom: 1.5rem;
   }
@@ -336,22 +336,22 @@ const serviceLd = {
     border-top: 1px solid rgba(18, 25, 32, 0.1);
     display: grid;
     gap: 0.6rem;
-    font-size: 0.95rem;
+    font-size: var(--t-sm);
     text-align: left;
   }
-  .u-paket li { padding-left: 1.25rem; position: relative; line-height: 1.5; }
+  .u-paket li { padding-left: 1.25rem; position: relative; line-height: var(--lh-normal); }
   .u-paket li::before {
     content: "·";
     position: absolute;
     left: 0.35rem;
     color: var(--clay);
-    font-weight: 700;
+    font-weight: 600;
   }
   .u-inklusive {
     max-width: 720px;
     margin: 0 auto 3rem;
     text-align: center;
-    font-size: 0.95rem;
+    font-size: var(--t-sm);
     color: rgba(18, 25, 32, 0.75) !important;
   }
 
@@ -363,8 +363,8 @@ const serviceLd = {
     background: rgba(185, 130, 114, 0.07);
     padding: 1.5rem 1.75rem;
   }
-  .u-steuer h3 { font-size: 1.2rem; margin-bottom: 0.4rem; }
-  .u-steuer p { margin: 0; font-size: 0.97rem; }
+  .u-steuer h3 { font-size: var(--t-lg); margin-bottom: 0.4rem; }
+  .u-steuer p { margin: 0; font-size: var(--t-sm); }
 
   /* ---------- Weitere Wege ---------- */
   .u-wege-section { padding: 5rem 0; border-top: 1px solid var(--line); }
@@ -377,7 +377,7 @@ const serviceLd = {
     cursor: pointer;
     padding: 1.15rem 0;
     font-family: var(--font-serif);
-    font-size: 1.2rem;
+    font-size: var(--t-lg);
     list-style: none;
     display: flex;
     justify-content: space-between;
@@ -388,7 +388,7 @@ const serviceLd = {
   .u-faq summary::after {
     content: "+";
     color: var(--clay);
-    font-size: 1.4rem;
+    font-size: var(--t-xl);
     line-height: 1;
     flex: 0 0 auto;
   }
@@ -404,7 +404,7 @@ const serviceLd = {
   /* Ghost-Button auf Cream regelt global.css (.b2b .btn.btn-ghost) */
   .b2b .u-cta { margin-bottom: 2rem; }
   .u-signature {
-    font-size: 0.85rem;
+    font-size: var(--t-xs);
     color: rgba(18, 25, 32, 0.6) !important;
     margin: 0;
   }
