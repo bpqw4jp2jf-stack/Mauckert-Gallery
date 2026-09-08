@@ -16,6 +16,27 @@ npm run build       # outputs to ./dist/
 npm run preview     # serves the built site
 ```
 
+### Nach jedem Website-Schritt: Momentaufnahme ablegen
+
+```bash
+python3 scripts/snapshot-build.py
+```
+
+Legt zwei datierte Stände an — beide sind Ergebnis, nicht Quelle, und stehen
+deshalb in `.gitignore`:
+
+| Ordner | Was drin liegt |
+|---|---|
+| `00_Build/YYYYMMDD_HHMM_build/` | der gebaute Stand, ~6 MB, **ohne `images/`** (103 MB, ändert sich beim Bauen nicht) |
+| `01_Index_html/YYYYMMDD_HHMM_index.html` | die Startseite zum Doppelklicken: CSS eingebettet, Bilder von der Live-Domain |
+
+Die zehn jüngsten Stände bleiben liegen, ältere räumt das Skript beim nächsten
+Lauf weg.
+
+⚠️ In der Index-Datei zeigen die Navigationslinks auf die Live-Domain. Die Seite
+selbst ist der **neue** Stand, jeder Klick führt auf den **alten** live
+stehenden. Zum Durchklicken stattdessen `npm run dev`.
+
 ## Project layout
 
 ```
@@ -130,7 +151,7 @@ Text ändert, sieht sofort die andere Fassung und kann sie mitziehen.
 | Sketchbook slideshow images | re-run `python3 scripts/build-sketchbook.py` |
 | Inventory Excel export | `python3 scripts/export-inventory.py` → writes `data/Mauckert_Gallery_Inventar.xlsx` |
 | Brand colors | `src/styles/global.css` `:root` block |
-| Inquiry email address | global search-replace `s.mauckert@web.de` |
+| Inquiry email address | `INQUIRY_EMAIL` in `src/lib/contact.ts` (eine Stelle, alles andere importiert von dort) |
 
 ## Deploying
 

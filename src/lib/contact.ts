@@ -8,7 +8,19 @@
 // Posteingang sofort, worum es geht.
 import type { Lang } from "../i18n/config";
 
-export const INQUIRY_EMAIL = "s.mauckert@web.de";
+/**
+ * Die einzige Adresse der Website. Seit dem 01.09.2026 läuft alles über die
+ * eigene Domain statt über `s.mauckert@web.de` — eine private Freemail-Adresse
+ * auf einer Galerieseite kostet Vertrauen, und die Domain-Adresse lässt sich
+ * später umleiten, ohne die Seite anzufassen.
+ *
+ * ⚠️ Vor dem Deploy prüfen, dass info@mauckertgallery.com wirklich zugestellt
+ * wird und Ute den Posteingang sieht. Die MX-Records der Domain zeigen auf
+ * IONOS (mx00/mx01.ionos.de) — dort muss das Postfach oder eine Weiterleitung
+ * eingerichtet sein. Ist sie es nicht, laufen ab dem Deploy alle Anfragen ins
+ * Leere, ohne dass es jemand merkt.
+ */
+export const INQUIRY_EMAIL = "info@mauckertgallery.com";
 
 /**
  * Zwei Wege ans Telefon, bewusst getrennt:

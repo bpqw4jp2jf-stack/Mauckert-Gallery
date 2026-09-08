@@ -1,0 +1,287 @@
+---
+/**
+ * Drei Bilderrahmen auf der Startseite, in denen langsam Werke durchlaufen.
+ *
+ * Der Besucher soll einen Eindruck vom Bestand bekommen, ohne in die Galerie zu
+ * klicken. Alle zehn Sekunden wechselt ein Rahmen sein Bild — versetzt, damit
+ * nie alle drei gleichzeitig springen, und mit einem langen Überblenden statt
+ * eines harten Schnitts.
+ *
+ * **Warum zwei <img> je Rahmen.** Alle Werke eines Rahmens gleichzeitig in den
+ * DOM zu legen wären rund 1,4 MB, die niemand sieht. Stattdessen liegen zwei
+ * Ebenen übereinander: die sichtbare und eine leere. Das nächste Bild wird
+ * vorgeladen, in die leere Ebene gesetzt und dann eingeblendet. Zu jedem
+ * Zeitpunkt sind zwei Bilder im Spiel, nicht vierzehn.
+ *
+ * **Andere Werke je Sitzung.** Welche Werke in welcher Reihenfolge laufen,
+ * entscheidet der Browser, nicht der Build: die Werke aller drei Rahmen werden
+ * einmal zusammengeworfen, gemischt und reihum neu verteilt. Der Seed dafür
+ * liegt in `sessionStorage` — dieselbe Sitzung sieht dieselbe Abfolge, auch
+ * nach dem Neuladen; ein neues Tab würfelt neu. Das Reihum-Verteilen erhält,
+ * was die Bauzeit-Fassung garantiert: kein Werk steht in zwei Rahmen zugleich.
+ *
+ * Das gebaute erste Werk wird dabei sofort ersetzt, ohne Überblendung. Sichtbar
+ * ist das nicht — die Rahmen stehen unterhalb des ersten Bildschirms.
+ *
+ * **Was nicht passiert.** Bei `prefers-reduced-motion` steht jeder Rahmen still
+ * und zeigt ein Werk — das dieser Sitzung, nicht immer dasselbe. Die Einstellung
+ * verbietet Bewegung, nicht Abwechslung. Außerhalb des Sichtfelds und in einem
+ * Hintergrund-Tab laufen die Uhren nicht weiter. Ohne JavaScript bleiben die
+ * drei gebauten Masterpieces stehen.
+ */
+import { thumbImage, formatPrice, imageSize, artworkCategories } from "../lib/artworks";
+import { showcaseSequences } from "../lib/showcase";
+import type { Lang } from "../i18n/config";
+import { useTranslations } from "../i18n/ui";
+import { artworkPath } from "../i18n/paths";
+
+const { lang = "de" } = Astro.props as { lang?: Lang };
+const t = useTranslations(lang);
+
+const sequences = showcaseSequences(3);
+
+/** Was der Browser je Werk braucht — mehr steht nicht im JSON. */
+const payload = sequences.map((seq) =>
+  seq.map((a) => {
+    const cats = artworkCategories(a, lang);
+    return {
+      src: thumbImage(a),
+      href: artworkPath(a.slug, lang),
+      name: a.name,
+      price: formatPrice(a, lang),
+      alt: t("artwork.alt", {
+        name: a.name,
+        cat: cats.length ? ` – ${cats.join(", ")}` : "",
+      }),
+    };
+  }),
+);
+---
+<div class="showcase">
+  {sequences.map((seq, i) => {
+    const first = seq[0];
+    const size = imageSize(first);
+    const items = payload[i];
+    return (
+      <div class="showcase-card" data-showcase data-offset={i}>
+        <a class="sc-link" href={items[0].href} data-sc-link>
+          <div class="frame">
+            {/* Ebene A trägt das erste Werk und ist von Anfang an sichtbar —
+                ohne JavaScript bleibt genau dieses Bild stehen. */}
+            <img
+              class="sc-img is-on"
+              data-sc-layer="a"
+              src={items[0].src}
+              alt={items[0].alt}
+              width={size?.width}
+              height={size?.height}
+              loading="lazy"
+              decoding="async"
+            />
+            <img class="sc-img" data-sc-layer="b" alt="" aria-hidden="true" decoding="async" />
+          </div>
+          <div class="meta">
+            <span class="title" data-sc-title>{items[0].name}</span>
+            <span class="price" data-sc-price>{items[0].price}</span>
+          </div>
+        </a>
+        <script type="application/json" data-sc-items set:html={JSON.stringify(items)} />
+      </div>
+    );
+  })}
+</div>
+
+<script>
+  /* Ein Rahmen wechselt alle STEP ms sein Werk. Die drei Rahmen sind um
+     STEP/3 versetzt, damit nie zwei gleichzeitig umschlagen.
+     FADE muss zur opacity-transition von .sc-img im CSS passen. */
+  const STEP = 10_000;
+  const FADE = 1_100;
+  const SEED_KEY = "mg:showcase-seed";
+
+  type Item = { src: string; href: string; name: string; price: string; alt: string };
+
+  /** Eine Zufallszahl, die eine Browser-Sitzung lang dieselbe bleibt. */
+  function sessionSeed(): number {
+    const fresh = () => {
+      if (globalThis.crypto?.getRandomValues) {
+        const buf = new Uint32Array(1);
+        crypto.getRandomValues(buf);
+        return buf[0];
+      }
+      return Math.floor(Math.random() * 4_294_967_295);
+    };
+    // Im privaten Fenster und bei blockierten Cookies wirft sessionStorage
+    // schon beim Lesen. Dann wird gewürfelt, nur eben ohne Gedächtnis.
+    try {
+      const stored = Number(sessionStorage.getItem(SEED_KEY));
+      if (Number.isFinite(stored) && stored > 0) return stored >>> 0;
+      const seed = fresh();
+      sessionStorage.setItem(SEED_KEY, String(seed));
+      return seed;
+    } catch {
+      return fresh();
+    }
+  }
+
+  /** mulberry32 — klein, deterministisch, für ein Bilderkarussell gut genug. */
+  function rng(seed: number) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
+    };
+  }
+
+  function shuffled(list: Item[], next: () => number): Item[] {
+    const out = list.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(next() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  }
+
+  function itemsOf(card: HTMLElement): Item[] {
+    const holder = card.querySelector<HTMLScriptElement>("[data-sc-items]");
+    if (!holder) return [];
+    try {
+      return JSON.parse(holder.textContent || "[]") as Item[];
+    } catch {
+      return [];
+    }
+  }
+
+  /**
+   * Alle Werke der drei Rahmen einmal zusammenwerfen, mit dem Sitzungs-Seed
+   * mischen und reihum wieder verteilen.
+   *
+   * Reihum, weil das dieselbe Eigenschaft herstellt, die `showcaseSequences()`
+   * zur Bauzeit garantiert: kein Werk steht in zwei Rahmen gleichzeitig. Und
+   * über den ganzen Vorrat statt je Rahmen, damit jedes Werk in jedem Rahmen
+   * erscheinen kann und nicht in seinem gebauten Eimer festsitzt.
+   */
+  function dealForSession(cards: HTMLElement[]): Item[][] {
+    const buckets: Item[][] = cards.map(() => []);
+    const pool = cards.flatMap(itemsOf);
+    if (!pool.length || !cards.length) return buckets;
+    shuffled(pool, rng(sessionSeed())).forEach((item, i) => {
+      buckets[i % cards.length].push(item);
+    });
+    return buckets;
+  }
+
+  function startFrame(card: HTMLElement, items: Item[], reduced: boolean) {
+    const link = card.querySelector<HTMLAnchorElement>("[data-sc-link]");
+    const title = card.querySelector<HTMLElement>("[data-sc-title]");
+    const price = card.querySelector<HTMLElement>("[data-sc-price]");
+    const layers = Array.from(card.querySelectorAll<HTMLImageElement>(".sc-img"));
+    if (!link || !title || !price || layers.length < 2 || !items.length) return;
+
+    let index = 0;
+    let live = Math.max(0, layers.findIndex((l) => l.classList.contains("is-on")));
+    let timer: number | undefined;
+    let stopped = false;
+    // Zählt die Anläufe mit. Ein Vorladen, das erst nach einem halt() zurück-
+    // kommt, gehört zu einer alten Generation und darf keinen zweiten Timer
+    // starten — sonst laufen nach einem Tab-Wechsel zwei Ketten nebeneinander
+    // und der Rahmen wechselt schneller als alle zehn Sekunden.
+    let generation = 0;
+
+    const label = (item: Item) => {
+      link.href = item.href;
+      title.textContent = item.name;
+      price.textContent = item.price;
+    };
+
+    // Das Werk dieser Sitzung ersetzt das gebaute sofort und ohne Überblendung.
+    // Sichtbar ist das nicht: die Rahmen stehen unterhalb des ersten Bild-
+    // schirms, und bis jemand hinunterscrollt, ist das Bild längst da.
+    layers[live].src = items[0].src;
+    layers[live].alt = items[0].alt;
+    label(items[0]);
+
+    // Ein einziges Werk hat nichts zu wechseln.
+    if (reduced || items.length < 2) return;
+
+    const show = (item: Item, img: HTMLImageElement) => {
+      layers[live].classList.remove("is-on");
+      img.classList.add("is-on");
+      live = layers.indexOf(img);
+      // Beschriftung und Ziel wechseln mit dem Einblenden, nicht danach —
+      // sonst zeigt die Karte kurz den Titel des verschwindenden Werks.
+      label(item);
+      img.alt = item.alt;
+      img.removeAttribute("aria-hidden");
+      layers[1 - live].setAttribute("aria-hidden", "true");
+      layers[1 - live].alt = "";
+    };
+
+    const step = () => {
+      if (stopped) return;
+      const mine = generation;
+      const next = items[(index + 1) % items.length];
+      const target = layers[1 - live];
+      // Erst laden, dann einblenden. Ohne das Vorladen blendet der Rahmen für
+      // einen Moment auf eine leere Fläche.
+      const pre = new Image();
+      pre.decoding = "async";
+      pre.onload = () => {
+        if (stopped || mine !== generation) return;
+        index = (index + 1) % items.length;
+        target.src = next.src;
+        show(next, target);
+        timer = window.setTimeout(step, STEP);
+      };
+      pre.onerror = () => {
+        // Ein fehlendes Bild darf den Rahmen nicht anhalten: überspringen.
+        if (stopped || mine !== generation) return;
+        index = (index + 1) % items.length;
+        timer = window.setTimeout(step, Math.max(FADE, 1_000));
+      };
+      pre.src = next.src;
+    };
+
+    const offset = Number(card.dataset.offset || 0) * (STEP / 3);
+    let firstRun = true;
+    const run = () => {
+      if (timer !== undefined) return;
+      stopped = false;
+      // Den Versatz gibt es nur beim ersten Anlauf. Nach einer Pause im
+      // Hintergrund-Tab würde er die drei Rahmen sonst neu ausrichten.
+      timer = window.setTimeout(step, firstRun ? STEP + offset : STEP);
+      firstRun = false;
+    };
+    const halt = () => {
+      stopped = true;
+      generation++;
+      if (timer !== undefined) window.clearTimeout(timer);
+      timer = undefined;
+    };
+
+    // Nur laufen, solange der Rahmen zu sehen ist — und nicht in einem
+    // Hintergrund-Tab. Beide Bedingungen werden getrennt gemerkt, damit die
+    // Rückkehr aus einem anderen Tab den Rahmen wieder anwirft: der
+    // IntersectionObserver meldet sich dabei nicht noch einmal, weil sich am
+    // Sichtbereich nichts geändert hat.
+    let onScreen = false;
+    const sync = () => (onScreen && !document.hidden ? run() : halt());
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) onScreen = e.isIntersecting;
+        sync();
+      },
+      { threshold: 0.2 },
+    );
+    io.observe(card);
+    document.addEventListener("visibilitychange", sync);
+  }
+
+  const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-showcase]"));
+  const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  const deal = dealForSession(cards);
+  cards.forEach((card, i) => startFrame(card, deal[i] ?? [], reduced));
+</script>

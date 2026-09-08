@@ -101,7 +101,7 @@ Within ~2 minutes the live site reflects the change.
 
 ## Optional extras you can add later
 
-- **Email at @mauckertgallery.com** — Cloudflare Email Routing (free) forwards `info@mauckertgallery.com` to your `web.de` inbox. Takes 5 minutes to set up. Then update the `mailto:` strings in the site.
+- **Email at @mauckertgallery.com** — the site links `info@mauckertgallery.com` everywhere (`INQUIRY_EMAIL` in `src/lib/contact.ts`). The domain's MX records point at IONOS (`mx00`/`mx01.ionos.de`), so the mailbox or forwarding lives there, **not** in Cloudflare Email Routing. If you ever move mail to Cloudflare, the MX records have to change with it.
 - **Analytics** — Cloudflare Web Analytics is free and privacy-friendly (no cookies). Enable on the Pages project.
 - **Custom 404 page** — drop `src/pages/404.astro` to override the default.
 

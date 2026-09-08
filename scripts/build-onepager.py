@@ -279,7 +279,7 @@ thead th + th, tbody td + td {{ padding-left: 3mm; }}
     </div>
     <div class="kontakt">
       <span class="name">Ute Mauckert</span><br>
-      0172 6128239 · s.mauckert@web.de<br>
+      0172 6128239 · info@mauckertgallery.com<br>
       Schillerstraße 26 · 55413 Weiler bei Bingen<br>
       www.mauckertgallery.com
     </div>

@@ -1,11 +1,9 @@
 ---
-import { getArtworkBySlug, primaryImage, thumbImage, aspectRatio, imageSize } from "../lib/artworks";
-import featuredData from "../../data/featured.json";
+import { primaryImage, thumbImage, imageSize } from "../lib/artworks";
+import { heroArtwork } from "../lib/hero";
 import type { Lang } from "../i18n/config";
 import { useTranslations } from "../i18n/ui";
 import { artworkPath, path } from "../i18n/paths";
-
-interface FeaturedEntry { slug: string; tag: string; sold?: boolean }
 
 const { lang = "de" } = Astro.props as { lang?: Lang };
 const t = useTranslations(lang);
@@ -13,20 +11,10 @@ const t = useTranslations(lang);
 // One work, chosen at build time. The previous version shipped all ten
 // masterpieces with loading="eager" (~5 MB) and then deleted seven of them from
 // the DOM in the browser — paid for in bytes and in a visible flash.
-const masterpieces = (featuredData as FeaturedEntry[])
-  .filter((f) => f.tag === "Masterpiece" && !f.sold)
-  .map((f) => ({ ...f, artwork: getArtworkBySlug(f.slug)! }))
-  // Verkaufte und nicht verkäufliche Werke taugen nicht als Aushängeschild:
-  // der Hero ist das erste, was ein Kunde sieht — er soll kaufbar sein.
-  .filter((f) => f.artwork && f.artwork.in_stock !== false && !f.artwork.not_for_sale);
-
-// Landscape works carry a wide stage best; portraits would leave deep margins.
-const landscape = masterpieces.filter((f) => (aspectRatio(f.artwork) ?? 0) > 1.05);
-const pool = landscape.length ? landscape : masterpieces;
-// Rotates from build to build instead of from page load to page load.
-const featured = pool[new Date().getUTCDate() % pool.length];
-
-const art = featured.artwork;
+//
+// Die Auswahl steht in src/lib/hero.ts, weil die Startseite dasselbe Werk aus
+// ihrem Raster streichen muss — sonst steht es zweimal auf derselben Seite.
+const art = heroArtwork();
 const full = primaryImage(art);
 const blurred = thumbImage(art); // the backdrop is blurred anyway — no need for the big file
 const size = imageSize(art);

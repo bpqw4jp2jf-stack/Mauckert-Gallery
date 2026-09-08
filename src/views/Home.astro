@@ -2,9 +2,8 @@
 // Startseite. Der Körper steht hier nur einmal; src/pages/index.astro und
 // src/pages/en/index.astro reichen bloß die Sprache herein.
 import BaseLayout from "../layouts/BaseLayout.astro";
-import ArtworkCard from "../components/ArtworkCard.astro";
 import HeroMasterpieces from "../components/HeroMasterpieces.astro";
-import { getArtworkBySlug } from "../lib/artworks";
+import ShowcaseFrames from "../components/ShowcaseFrames.astro";
 import { upcoming, latestPast } from "../lib/exhibitions";
 import { businessInquiryMailto } from "../lib/contact";
 import { referenzen } from "../lib/references";
@@ -14,23 +13,19 @@ import { otherLang } from "../i18n/config";
 import { useTranslations } from "../i18n/ui";
 import { categoryPath, exhibitionPath, path } from "../i18n/paths";
 import { localizeExhibition } from "../i18n/content/exhibitions";
-import featuredData from "../../data/featured.json";
 import sketchbook from "../../data/sketchbook.json";
 
 const { lang } = Astro.props as { lang: Lang };
 const t = useTranslations(lang);
 
-interface FeaturedEntry { slug: string; tag: string; sold?: boolean }
-// Nur die drei Masterpieces — die Startseite führt in die Galerie, sie ersetzt
-// sie nicht.
-const masterpieces = (featuredData as FeaturedEntry[])
-  .filter((f) => f.tag === "Masterpiece")
-  .map((f) => ({ ...f, artwork: getArtworkBySlug(f.slug) }))
-  .filter((f) => f.artwork)
-  .slice(0, 3);
 // Läuft gerade nichts, zeigt die Startseite die letzte Ausstellung — als
 // Rückblick beschriftet, nicht als "aktuell". Eine leere Stelle wäre schlechter
 // als ein ehrlicher Rückblick.
+//
+// Wo der Block steht, hängt davon ab, ob er Neuigkeit ist: eine laufende
+// Ausstellung gehört direkt unter den Hero, ein Rückblick ans Ende. Am
+// 01.09.2026 stand „ganz anders" von Mai 2026 auf der zweitwichtigsten Stelle
+// der Seite — vier Monate alt, direkt vor den Werken.
 const running = upcoming();
 const nextRaw = running ?? latestPast();
 const next = nextRaw ? localizeExhibition(nextRaw, lang) : undefined;
@@ -48,7 +43,7 @@ const sketchbookCount = (sketchbook as unknown[]).length;
 >
   <HeroMasterpieces lang={lang} />
 
-  {next && (
+  {next && running && (
     <section class="upcoming">
       <div class="container reveal">
         <p class="eyebrow">{exhibitionLabel}</p>
@@ -66,11 +61,10 @@ const sketchbookCount = (sketchbook as unknown[]).length;
         <h2 class="section-title">{t("home.featuredTitle")}</h2>
         <a href={path("gallery", lang)} class="section-link">{t("home.featuredAll")}</a>
       </div>
-      <div class="grid-artworks">
-        {masterpieces.map((f) => (
-          <ArtworkCard artwork={f.artwork!} badge="Masterpiece" sold={!!f.sold} lang={lang} />
-        ))}
-      </div>
+      {/* Drei Rahmen statt drei fester Karten: sie laufen im Zehn-Sekunden-Takt
+          durch die verfügbaren Werke, damit ein Besucher den Bestand sieht,
+          ohne in die Galerie zu klicken. */}
+      <ShowcaseFrames lang={lang} />
     </div>
   </section>
 
@@ -123,5 +117,17 @@ const sketchbookCount = (sketchbook as unknown[]).length;
       </div>
     </div>
   </section>
+
+  {next && !running && (
+    <section class="upcoming">
+      <div class="container reveal">
+        <p class="eyebrow">{exhibitionLabel}</p>
+        <h2>{next.title}</h2>
+        <p class="upcoming-meta">{next.subtitle} · {next.location} · {next.date_label}</p>
+        <p class="upcoming-body">{next.description}</p>
+        <a class="btn" href={exhibitionPath(next.slug, lang)}>{t("home.exhibitionCta")}</a>
+      </div>
+    </section>
+  )}
 
 </BaseLayout>

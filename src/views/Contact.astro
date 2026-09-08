@@ -34,10 +34,13 @@ const t = useTranslations(lang);
         <a class="btn btn-ghost" href={businessInquiryMailto(lang)}>{t("contact.businessCta")}</a>
       </div>
 
+      {/*
+        Die Postanschrift stand hier bis zum 31.08.2026. Auf einer Kontaktseite ist sie
+        rechtlich nicht gefordert — die Pflichtangaben nach § 5 DDG stehen im Impressum,
+        das aus der Fußzeile jeder Seite verlinkt ist. Kontakt läuft über E-Mail.
+      */}
       <p style="margin-top:2.5rem;color:var(--muted);">
-        Mauckert Gallery<br />
-        Schillerstraße 26<br />
-        55413 Weiler bei Bingen{lang === "en" && <>, Germany</>}
+        Mauckert Gallery
       </p>
     </div>
   </div>

@@ -1,6 +1,12 @@
 node_modules/
 dist/
 .astro/
+
+# Momentaufnahmen nach einem Build (scripts/snapshot-build.py). Ergebnis, nicht
+# Quelle — sie liegen auf der Platte und im nächtlichen Backup, nicht in Git.
+00_Build/
+01_Index_html/
+
 .DS_Store
 .env
 .env.*

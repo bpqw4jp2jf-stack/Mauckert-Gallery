@@ -607,6 +607,64 @@ p { line-height: var(--lh-relaxed); margin: 0 0 1em 0; }
    die Aufmerksamkeit bekommen und „noch offen" nicht wie ein Preisschild wirkt. */
 .artwork-card .price.is-open { color: var(--muted); font-size: var(--t-xs); }
 
+/* ---------- Startseite: drei wechselnde Bilderrahmen ----------
+   Dieselbe Silhouette wie die Werkkarten daneben — gleicher Passepartout,
+   gleiches Quadrat, gleiche Beschriftung. Der einzige Unterschied: im Rahmen
+   liegen zwei Bildebenen übereinander, von denen immer genau eine sichtbar ist.
+   Alle zehn Sekunden übernimmt die andere (Logik in ShowcaseFrames.astro). */
+.showcase {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3rem 2.5rem;
+}
+@media (max-width: 900px) {
+  .showcase { grid-template-columns: repeat(2, 1fr); gap: 2rem 1.5rem; }
+  /* Zu zweit nebeneinander stünde der dritte Rahmen allein in einer Reihe —
+     unter zwei Spalten trägt die Startseite deshalb nur zwei. */
+  .showcase-card:nth-child(3) { display: none; }
+}
+@media (max-width: 560px) {
+  .showcase { grid-template-columns: 1fr; }
+  .showcase-card:nth-child(3) { display: block; }
+}
+.showcase-card .sc-link { display: block; color: inherit; }
+.showcase-card .frame {
+  position: relative;
+  background: var(--mount);
+  aspect-ratio: 1/1;
+  overflow: hidden;
+  border: 1px solid var(--mount-line);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.showcase-card .sc-link:hover .frame {
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+}
+/* Beide Ebenen füllen den Rahmen deckungsgleich; sichtbar ist, was .is-on hat.
+   Das Überblenden dauert bewusst gut eine Sekunde — ein harter Schnitt zöge im
+   Augenwinkel die Aufmerksamkeit vom Rest der Seite ab.
+   FADE in ShowcaseFrames.astro muss zu dieser Dauer passen. */
+.showcase-card .sc-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 1.1s var(--ease), transform 0.5s var(--ease);
+}
+.showcase-card .sc-img.is-on { opacity: 1; }
+.showcase-card .sc-link:hover .sc-img.is-on { transform: scale(1.03); }
+.showcase-card .meta {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: var(--t-sm);
+}
+.showcase-card .title { font-family: var(--font-serif); font-size: var(--t-md); color: var(--fg); }
+.showcase-card .price { color: var(--fg); font-size: var(--t-xs); }
+
 /* Ein Schild, kein Aufkleber: dunkel und halbtransparent statt farbig gefüllt.
    Die vollflächigen Clay-Rechtecke für „Verkauft" waren im Raster lauter als
    die Werke. Jetzt trägt nur die Schrift die Farbe. */

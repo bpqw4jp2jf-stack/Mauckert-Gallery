@@ -11,7 +11,7 @@ import { htmlLang, langLabel, langName, ogLocale, otherLang } from "../i18n/conf
 import { useTranslations } from "../i18n/ui";
 import { navKeys, path } from "../i18n/paths";
 import SocialLinks from "../components/SocialLinks.astro";
-import { INSTAGRAM_URL, PHONE_HREF } from "../lib/contact";
+import { INSTAGRAM_URL } from "../lib/contact";
 
 interface Props {
   title: string;
@@ -83,16 +83,12 @@ const personLd = {
   url: site.toString(),
   image: new URL("/og-image.jpg", site).toString(),
   knowsAbout: knowsAbout[lang],
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "Schillerstraße 26",
-    postalCode: "55413",
-    addressLocality: "Weiler bei Bingen",
-    addressRegion: "Rheinland-Pfalz",
-    addressCountry: "DE",
-  },
-  email: "s.mauckert@web.de",
-  telephone: PHONE_HREF,
+  // Anschrift, E-Mail und Telefonnummer standen hier bis zum 31.08.2026 als
+  // strukturierte Daten — und damit maschinenlesbar auf JEDER Seite der Website
+  // (311 gebaute Dateien), nicht nur im Impressum. Suchmaschinen lesen genau das
+  // aus und zeigen es in Knowledge Panels. Für eine Privatanschrift ist das die
+  // schlechteste denkbare Stelle; rechtlich gefordert ist JSON-LD nirgends.
+  // Die Pflichtangaben nach § 5 DDG stehen weiterhin im Impressum.
   sameAs: [INSTAGRAM_URL],
 };
 const websiteLd = {
